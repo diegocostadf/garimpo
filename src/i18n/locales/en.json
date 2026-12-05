@@ -8,7 +8,7 @@
     "linkAnalyzer": "Link Analyzer",
     "settings": "Settings",
     "playlistSync": "Sync",
-    "retag": "Library",
+    "retag": "Fix tags",
     "about": "About",
     "genres": "Genres",
     "groups": {
@@ -269,7 +269,8 @@
     "topArtistsIn": "Top {count} Artists in {country}",
     "topPlaylistsIn": "Top {count} Playlists in {country}",
     "noChartData": "No chart data available",
-    "worldwide": "Worldwide"
+    "worldwide": "Worldwide",
+    "in": "Most played in {country}"
   },
   "favorites": {
     "title": "Favorites",
@@ -922,7 +923,8 @@
     "removeFromFavorites": "Remove from favorites",
     "download": "Download",
     "inQueue": "Already in download queue",
-    "alreadyDownloaded": "Already downloaded"
+    "alreadyDownloaded": "Already downloaded",
+    "explicit": "Explicit"
   },
   "albumView": {
     "downloadAlbum": "Download Album",
@@ -935,7 +937,13 @@
     "selectAll": "Select All",
     "selected": "{count} of {total} selected",
     "downloadSelected": "Download {count} Track | Download {count} Tracks",
-    "tracksCount": "{count} tracks, {duration}"
+    "tracksCount": "{count} tracks, {duration}",
+    "types": {
+      "album": "Album",
+      "ep": "EP",
+      "single": "Single",
+      "compilation": "Compilation"
+    }
   },
   "artistView": {
     "downloadTopTracks": "Download Top Tracks",
@@ -975,7 +983,8 @@
     "inQueue": "Already in queue",
     "alreadyDownloaded": "Already Downloaded",
     "tracksCount": "{count} tracks, {duration}",
-    "loadingTracks": "Loading tracks..."
+    "loadingTracks": "Loading tracks...",
+    "diff": "{existing} already downloaded · {n} new"
   },
   "downloadPanel": {
     "downloads": "Downloads",
@@ -1084,7 +1093,8 @@
     "maximizeWindow": "Maximize window",
     "closeWindow": "Close window",
     "windowControls": "Window controls",
-    "closeNotification": "Close notification"
+    "closeNotification": "Close notification",
+    "skipToContent": "Skip to content"
   },
   "sync": {
     "title": "Playlist Sync",
@@ -1636,7 +1646,8 @@
     "signUp": "Create account",
     "creating": "Creating…",
     "haveAccount": "I already have an account",
-    "createAccount": "Create account"
+    "createAccount": "Create account",
+    "lockedBodyNoPlan": "This module is not part of your current plan. Ask the administrator to enable it, then check again."
   },
   "onboarding": {
     "steps": {

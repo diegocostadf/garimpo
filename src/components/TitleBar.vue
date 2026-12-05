@@ -42,7 +42,6 @@ const isLinux = detectLinux()
 
 const { label: qualityLabel, capped: qualityCapped, selected: selectedQuality } = useQuality()
 
-const region = computed(() => authStore.user?.country || '')
 
 const throughput = computed(() => {
   const bps = downloadStore.totalDownloadSpeed
@@ -81,8 +80,7 @@ const close = () => window.electronAPI?.close()
     <!-- Live throughput (only while downloading) -->
     <span v-if="throughput" class="hidden sm:inline font-mono text-primary-400">{{ throughput }}</span>
 
-    <!-- Status pills: account region, Qobuz link and default quality -->
-    <span v-if="region" class="hidden md:inline-flex items-center h-6 px-2 rounded-full border border-line">{{ region }}</span>
+    <!-- Status pills: Qobuz link and default quality -->
     <span
       class="hidden sm:inline-flex items-center gap-1.5 h-6 px-2 rounded-full border border-line"
       v-tooltip="settingsStore.isQobuzLinked ? t('titleBar.qobuzLinkedTip') : t('titleBar.qobuzOfflineTip')"

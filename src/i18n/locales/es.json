@@ -204,7 +204,8 @@
     "topArtistsIn": "Top {count} Artistas en {country}",
     "topPlaylistsIn": "Top {count} Playlists en {country}",
     "noChartData": "No hay datos de ranking disponibles",
-    "worldwide": "Mundial"
+    "worldwide": "Mundial",
+    "in": "Most played in {country}"
   },
   "favorites": {
     "title": "Favoritos",
@@ -831,7 +832,8 @@
     "removeFromFavorites": "Quitar de favoritos",
     "download": "Descargar",
     "inQueue": "Ya está en la cola de descargas",
-    "alreadyDownloaded": "Ya descargado"
+    "alreadyDownloaded": "Ya descargado",
+    "explicit": "Explicit"
   },
   "albumView": {
     "downloadAlbum": "Descargar álbum",
@@ -844,7 +846,13 @@
     "tracksCount": "{count} pistas, {duration}",
     "downloading": "Descargando...",
     "inQueue": "Ya está en la cola",
-    "alreadyDownloaded": "Ya descargado"
+    "alreadyDownloaded": "Ya descargado",
+    "types": {
+      "album": "Album",
+      "ep": "EP",
+      "single": "Single",
+      "compilation": "Compilation"
+    }
   },
   "artistView": {
     "downloadTopTracks": "Descargar top pistas",
@@ -884,7 +892,8 @@
     "downloading": "Descargando...",
     "inQueue": "Ya está en la cola",
     "alreadyDownloaded": "Ya descargado",
-    "loadingTracks": "Cargando pistas..."
+    "loadingTracks": "Cargando pistas...",
+    "diff": "{existing} already downloaded · {n} new"
   },
   "downloadPanel": {
     "downloads": "Descargas",
@@ -1207,7 +1216,8 @@
     "loading": "Cargando",
     "minimizeWindow": "Minimizar ventana",
     "maximizeWindow": "Maximizar ventana",
-    "closeWindow": "Cerrar ventana"
+    "closeWindow": "Cerrar ventana",
+    "skipToContent": "Skip to content"
   },
   "newReleases": {
     "title": "Novedades",
@@ -1636,7 +1646,8 @@
     "signUp": "Create account",
     "creating": "Creating…",
     "haveAccount": "I already have an account",
-    "createAccount": "Create account"
+    "createAccount": "Create account",
+    "lockedBodyNoPlan": "This module is not part of your current plan. Ask the administrator to enable it, then check again."
   },
   "onboarding": {
     "steps": {

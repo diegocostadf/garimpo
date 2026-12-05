@@ -270,7 +270,7 @@ const CAMELOT = Array.from({ length: 12 }, (_, i) => [`${i + 1}A`, `${i + 1}B`])
         <div class="flex flex-wrap items-center gap-2">
           <div class="flex items-center gap-2 h-11 px-4 rounded-full bg-surface border border-line flex-1 min-w-[220px]">
             <svg class="w-4 h-4 text-foreground-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-            <input v-model="q" type="search" :placeholder="t('dj.searchPlaceholder')" class="flex-1 bg-transparent outline-none text-sm" />
+            <input :aria-label="t('dj.searchPlaceholder')" v-model="q" type="search" :placeholder="t('dj.searchPlaceholder')" class="flex-1 bg-transparent outline-none text-sm" />
           </div>
           <label class="h-11 px-4 rounded-full bg-surface border border-line flex items-center gap-2 font-mono text-[11px] uppercase text-foreground-muted">
             BPM
@@ -304,7 +304,7 @@ const CAMELOT = Array.from({ length: 12 }, (_, i) => [`${i + 1}A`, `${i + 1}B`])
                 <span class="truncate">{{ p.name }}</span><span class="font-mono text-[11px] text-foreground-muted">{{ p.paths.length }}</span>
               </button>
               <form class="flex gap-1 p-1 border-t border-line mt-1 pt-2" @submit.prevent="addSelectedTo(null)">
-                <input v-model="newName" :placeholder="t('dj.newPlaylistName')" class="flex-1 min-w-0 h-9 px-3 rounded-full bg-background-tertiary outline-none text-sm" />
+                <input :aria-label="t('dj.newPlaylistName')" v-model="newName" :placeholder="t('dj.newPlaylistName')" class="flex-1 min-w-0 h-9 px-3 rounded-full bg-background-tertiary outline-none text-sm" />
                 <button type="submit" class="h-9 px-3 rounded-full border border-line-strong font-mono text-[11px] uppercase">{{ t('dj.create') }}</button>
               </form>
             </div>

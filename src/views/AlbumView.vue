@@ -14,7 +14,7 @@ import { useContextMenu } from '../composables/useContextMenu'
 import { publicLink } from '../utils/sourceLinks'
 import type { Album, Track } from '../types'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const route = useRoute()
 const favoritesStore = useFavoritesStore()
@@ -41,12 +41,12 @@ const allSelected = computed(() =>
   tracks.value.length > 0 && selectedTracks.value.size === tracks.value.length
 )
 
-// Format release date as "Month Day, Year" (e.g., "June 5, 2020")
+// Release date in the interface language (e.g. "1 de novembro de 2026").
 const formattedReleaseDate = computed(() => {
   if (!album.value?.release_date) return ''
   try {
     const date = new Date(album.value.release_date + 'T00:00:00')
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString(locale.value, {
       year: 'numeric',
       month: 'long',
       day: 'numeric'
@@ -55,6 +55,13 @@ const formattedReleaseDate = computed(() => {
     // Fallback to just the year if parsing fails
     return album.value.release_date.split('-')[0]
   }
+})
+
+// Album, EP, single or compilation, in the interface language.
+const recordTypeLabel = computed(() => {
+  const rt = String(album.value?.record_type || 'album').toLowerCase()
+  const key = rt === 'ep' ? 'ep' : rt === 'single' ? 'single' : rt.startsWith('compil') ? 'compilation' : 'album'
+  return t(`albumView.types.${key}`)
 })
 
 async function loadAlbum() {
@@ -250,17 +257,15 @@ const contextMenuItems = computed(() => {
 
     <template v-else-if="album">
       <!-- Album Header -->
-      <div class="flex flex-wrap items-end gap-8" @contextmenu="openMenu">
+      <div class="flex flex-wrap items-end gap-6" @contextmenu="openMenu">
         <img
           :src="album.cover_xl || album.cover_big || album.cover_medium"
           :alt="album.title"
-          class="w-60 h-60 object-cover rounded-2xl shadow-lg"
+          class="w-48 h-48 object-cover border border-line shadow-2xl"
         />
         <div class="flex-1 min-w-[320px]">
-          <p class="text-sm font-medium text-foreground-muted mb-2 capitalize">
-            {{ album.record_type || t('analyzer.types.album') }}
-          </p>
-          <h1 class="text-[44px] font-semibold leading-[1.05] tracking-tight mb-3">{{ album.title }}</h1>
+          <p class="font-mono text-[10px] uppercase text-primary-400 mb-2">{{ recordTypeLabel }}</p>
+          <h1 class="font-display uppercase text-[clamp(24px,2.6vw,34px)] leading-[1.02] tracking-[-0.01em] mb-2 break-words">{{ album.title }}</h1>
           <p class="text-foreground-muted mb-6">
             <router-link
               v-if="album.artist?.id != null"

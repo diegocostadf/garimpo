@@ -269,7 +269,8 @@
     "topArtistsIn": "Top {count} des artistes en {country}",
     "topPlaylistsIn": "Top {count} des playlists en {country}",
     "noChartData": "Aucune donnée de classement disponible",
-    "worldwide": "Monde"
+    "worldwide": "Monde",
+    "in": "Most played in {country}"
   },
   "favorites": {
     "title": "Favoris",
@@ -922,7 +923,8 @@
     "removeFromFavorites": "Retirer des favoris",
     "download": "Télécharger",
     "inQueue": "Déjà dans la file de téléchargement",
-    "alreadyDownloaded": "Déjà téléchargé"
+    "alreadyDownloaded": "Déjà téléchargé",
+    "explicit": "Explicit"
   },
   "albumView": {
     "downloadAlbum": "Télécharger l’album",
@@ -935,7 +937,13 @@
     "selectAll": "Tout sélectionner",
     "selected": "{count} sur {total} sélectionné(s)",
     "downloadSelected": "Télécharger {count} titre | Télécharger {count} titres",
-    "tracksCount": "{count} titres, {duration}"
+    "tracksCount": "{count} titres, {duration}",
+    "types": {
+      "album": "Album",
+      "ep": "EP",
+      "single": "Single",
+      "compilation": "Compilation"
+    }
   },
   "artistView": {
     "downloadTopTracks": "Télécharger les meilleurs titres",
@@ -975,7 +983,8 @@
     "inQueue": "Déjà dans la file d’attente",
     "alreadyDownloaded": "Déjà téléchargée",
     "tracksCount": "{count} titres, {duration}",
-    "loadingTracks": "Chargement des titres..."
+    "loadingTracks": "Chargement des titres...",
+    "diff": "{existing} already downloaded · {n} new"
   },
   "downloadPanel": {
     "downloads": "Téléchargements",
@@ -1084,7 +1093,8 @@
     "maximizeWindow": "Agrandir la fenêtre",
     "closeWindow": "Fermer la fenêtre",
     "windowControls": "Contrôles de fenêtre",
-    "closeNotification": "Fermer la notification"
+    "closeNotification": "Fermer la notification",
+    "skipToContent": "Skip to content"
   },
   "sync": {
     "title": "Synchronisation des playlists",
@@ -1636,7 +1646,8 @@
     "signUp": "Create account",
     "creating": "Creating…",
     "haveAccount": "I already have an account",
-    "createAccount": "Create account"
+    "createAccount": "Create account",
+    "lockedBodyNoPlan": "This module is not part of your current plan. Ask the administrator to enable it, then check again."
   },
   "onboarding": {
     "steps": {

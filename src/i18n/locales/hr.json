@@ -204,7 +204,8 @@
     "topArtistsIn": "Top {count} izvođača u {country}",
     "topPlaylistsIn": "Top {count} popisa u {country}",
     "noChartData": "Nema dostupnih podataka ljestvice",
-    "worldwide": "Cijeli svijet"
+    "worldwide": "Cijeli svijet",
+    "in": "Most played in {country}"
   },
   "favorites": {
     "title": "Favoriti",
@@ -831,7 +832,8 @@
     "removeFromFavorites": "Ukloni iz favorita",
     "download": "Preuzmi",
     "inQueue": "Već u redu za preuzimanje",
-    "alreadyDownloaded": "Već preuzeto"
+    "alreadyDownloaded": "Već preuzeto",
+    "explicit": "Explicit"
   },
   "albumView": {
     "downloadAlbum": "Preuzmi album",
@@ -844,7 +846,13 @@
     "tracksCount": "{count} pjesama, {duration}",
     "downloading": "Preuzimanje...",
     "inQueue": "Već u redu",
-    "alreadyDownloaded": "Već preuzeto"
+    "alreadyDownloaded": "Već preuzeto",
+    "types": {
+      "album": "Album",
+      "ep": "EP",
+      "single": "Single",
+      "compilation": "Compilation"
+    }
   },
   "artistView": {
     "downloadTopTracks": "Preuzmi najpopularnije",
@@ -884,7 +892,8 @@
     "downloading": "Preuzimanje...",
     "inQueue": "Već u redu",
     "alreadyDownloaded": "Već preuzeto",
-    "loadingTracks": "Učitavanje pjesama..."
+    "loadingTracks": "Učitavanje pjesama...",
+    "diff": "{existing} already downloaded · {n} new"
   },
   "downloadPanel": {
     "downloads": "Preuzimanja",
@@ -1207,7 +1216,8 @@
     "loading": "Učitavanje",
     "minimizeWindow": "Minimiziraj prozor",
     "maximizeWindow": "Maksimiziraj prozor",
-    "closeWindow": "Zatvori prozor"
+    "closeWindow": "Zatvori prozor",
+    "skipToContent": "Skip to content"
   },
   "newReleases": {
     "title": "Nova izdanja",
@@ -1636,7 +1646,8 @@
     "signUp": "Create account",
     "creating": "Creating…",
     "haveAccount": "I already have an account",
-    "createAccount": "Create account"
+    "createAccount": "Create account",
+    "lockedBodyNoPlan": "This module is not part of your current plan. Ask the administrator to enable it, then check again."
   },
   "onboarding": {
     "steps": {

@@ -221,7 +221,8 @@
     "topArtistsIn": "Top {count} nghệ sĩ tại {country}",
     "topPlaylistsIn": "Top {count} playlist tại {country}",
     "noChartData": "Không có dữ liệu bảng xếp hạng",
-    "worldwide": "Toàn cầu"
+    "worldwide": "Toàn cầu",
+    "in": "Most played in {country}"
   },
   "favorites": {
     "title": "Yêu thích",
@@ -848,7 +849,8 @@
     "removeFromFavorites": "Xóa khỏi yêu thích",
     "download": "Tải xuống",
     "inQueue": "Đã trong hàng đợi tải xuống",
-    "alreadyDownloaded": "Đã tải xuống"
+    "alreadyDownloaded": "Đã tải xuống",
+    "explicit": "Explicit"
   },
   "albumView": {
     "downloadAlbum": "Tải album",
@@ -861,7 +863,13 @@
     "selectAll": "Chọn tất cả",
     "selected": "{count} trong {total} đã chọn",
     "downloadSelected": "Tải {count} bài hát",
-    "tracksCount": "{count} bài hát, {duration}"
+    "tracksCount": "{count} bài hát, {duration}",
+    "types": {
+      "album": "Album",
+      "ep": "EP",
+      "single": "Single",
+      "compilation": "Compilation"
+    }
   },
   "artistView": {
     "downloadTopTracks": "Tải bài hát hàng đầu",
@@ -901,7 +909,8 @@
     "inQueue": "Đã trong hàng đợi",
     "alreadyDownloaded": "Đã tải xuống",
     "tracksCount": "{count} bài hát, {duration}",
-    "loadingTracks": "Đang tải bài hát..."
+    "loadingTracks": "Đang tải bài hát...",
+    "diff": "{existing} already downloaded · {n} new"
   },
   "downloadPanel": {
     "downloads": "Tải xuống",
@@ -1010,7 +1019,8 @@
     "maximizeWindow": "Phóng to cửa sổ",
     "closeWindow": "Đóng cửa sổ",
     "windowControls": "Điều khiển cửa sổ",
-    "closeNotification": "Đóng thông báo"
+    "closeNotification": "Đóng thông báo",
+    "skipToContent": "Skip to content"
   },
   "sync": {
     "sortBy": "Sắp xếp theo",
@@ -1636,7 +1646,8 @@
     "signUp": "Create account",
     "creating": "Creating…",
     "haveAccount": "I already have an account",
-    "createAccount": "Create account"
+    "createAccount": "Create account",
+    "lockedBodyNoPlan": "This module is not part of your current plan. Ask the administrator to enable it, then check again."
   },
   "onboarding": {
     "steps": {

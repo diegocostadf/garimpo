@@ -1,6 +1,7 @@
 import { fetchDeezerPublicJson } from './deezerPublicApi'
 import { detectService, matchTrack, readSource } from './playlistImport'
 import { parseSpotifyRef, parseTidalRef, parseBeatportRef, parseQobuzRef, resolveSpotifyRef } from './streamReaders'
+import { finalUrl } from './webFetch'
 import type { ImportService, LinkKind, SourcePlaylist } from './importTypes'
 
 // Search box conversion: a link from another service (Spotify, Apple Music,
@@ -112,9 +113,29 @@ export async function findDeezerArtist(name: string): Promise<number | null> {
   }
 }
 
+/** Deezer (and TIM Music) links already point at a Deezer item; short links are followed. */
+async function resolveDeezerLink(url: string, service: ImportService): Promise<ResolvedLink> {
+  const pattern = /deezer\.com\/(?:[\w-]+\/)?(playlist|album|track|artist)\/(\d+)/
+  let m = pattern.exec(url)
+  if (!m) m = pattern.exec(await finalUrl(url))
+  if (!m) throw new Error('E_LINK')
+  const kind = m[1] as LinkKind
+  const id = Number(m[2])
+  if (kind === 'track') {
+    const track: any = await fetchDeezerPublicJson(`https://api.deezer.com/track/${id}`)
+    if (!track?.id) throw new Error('E_PRIVATE')
+    return {
+      service, kind, deezer: { type: 'track', id, track },
+      source: { name: track.title, subtitle: track.artist?.name, cover: track.album?.cover_medium, trackCount: 1 }
+    }
+  }
+  return { service, kind, deezer: { type: kind, id } }
+}
+
 export async function resolveLink(url: string): Promise<ResolvedLink> {
   const k = await linkKind(url)
   if (!k) throw new Error('E_LINK')
+  if (k.service === 'deezer' || k.service === 'timmusic') return resolveDeezerLink(url, k.service)
   if (k.kind === 'playlist') return { service: k.service, kind: 'playlist', deezer: null, url }
   const src = await readSource({ url })
   const kind = src.kind || k.kind

@@ -144,13 +144,13 @@ function exportProfile(id: string) {
           <!-- Editing mode -->
           <template v-if="editingProfileId === profile.id">
             <div class="flex-1 space-y-2">
-              <input
+              <input :aria-label="t('settings.profiles.namePlaceholder')"
                 v-model="editName"
                 class="w-full px-2 py-1 bg-background-tertiary rounded text-sm"
                 @keyup.enter="saveEdit"
                 @keyup.escape="cancelEdit"
               />
-              <input
+              <input :aria-label="t('settings.profiles.descriptionPlaceholder')"
                 v-model="editDescription"
                 class="w-full px-2 py-1 bg-background-tertiary rounded text-xs text-foreground-muted"
                 :placeholder="t('settings.profiles.descriptionPlaceholder')"
@@ -222,13 +222,13 @@ function exportProfile(id: string) {
 
     <!-- Save Profile Form -->
     <div v-if="showSaveDialog" class="p-4 rounded-lg bg-background-main border border-line space-y-3">
-      <input
+      <input :aria-label="t('settings.profiles.namePlaceholder')"
         v-model="newProfileName"
         class="w-full px-3 py-2 bg-background-tertiary rounded-lg text-sm"
         :placeholder="t('settings.profiles.namePlaceholder')"
         @keyup.enter="saveCurrentProfile"
       />
-      <input
+      <input :aria-label="t('settings.profiles.descriptionPlaceholder')"
         v-model="newProfileDescription"
         class="w-full px-3 py-2 bg-background-tertiary rounded-lg text-xs text-foreground-muted"
         :placeholder="t('settings.profiles.descriptionPlaceholder')"

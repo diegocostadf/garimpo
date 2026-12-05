@@ -204,18 +204,18 @@ function resultClass(status?: string) {
     <div class="max-w-4xl mx-auto p-6 space-y-6">
       <!-- Header -->
       <div>
-        <h1 class="font-display uppercase text-[22px] tracking-[0.02em]">{{ t('retag.title') }}</h1>
+        <h1 class="font-display uppercase text-[22px]">{{ t('retag.title') }}</h1>
         <p class="text-foreground-muted text-sm mt-1">{{ t('retag.subtitle') }}</p>
         <p class="text-xs text-foreground-muted mt-1">{{ t('retag.freemodeNote') }}</p>
       </div>
 
       <!-- Folder picker — PATH command bar -->
       <div class="bg-background-secondary/60 border border-line p-5 space-y-3">
-        <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted">{{ t('retag.folder') }}</label>
+        <label class="block font-mono text-[10px] uppercase text-foreground-muted">{{ t('retag.folder') }}</label>
         <div class="flex gap-2">
           <div class="flex items-stretch flex-1 min-w-0 h-11 rounded-xl border border-line bg-surface focus-within:border-primary-500 transition-colors">
             <span class="flex items-center pl-4 text-foreground-muted select-none" aria-hidden="true"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></span>
-            <input
+            <input :aria-label="t('retag.folder')"
               :value="folder"
               readonly
               :placeholder="t('retag.noFolder')"
@@ -223,11 +223,11 @@ function resultClass(status?: string) {
             />
           </div>
           <button class="btn btn-secondary text-sm whitespace-nowrap" @click="pickFolder">{{ t('retag.selectFolder') }}</button>
-          <button class="btn btn-primary font-mono text-[11px] tracking-[0.1em] uppercase disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap" :disabled="!folder || isScanning" @click="scan">
+          <button class="btn btn-primary font-mono text-[11px] uppercase disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap" :disabled="!folder || isScanning" @click="scan">
             {{ isScanning ? t('retag.scanning') : t('retag.scan') }}
           </button>
         </div>
-        <p v-if="files.length" class="font-mono text-[10px] tracking-[0.04em] text-foreground-muted">
+        <p v-if="files.length" class="font-mono text-[10px] text-foreground-muted">
           {{ t('retag.filesFound', { matched: matchedFiles.length, skipped: skippedCount, total: files.length }) }}
         </p>
       </div>
@@ -235,8 +235,8 @@ function resultClass(status?: string) {
       <!-- Tag selection -->
       <div v-if="matchedFiles.length" class="bg-background-secondary/60 border border-line p-5 space-y-3">
         <div>
-          <h2 class="font-display text-[13px] uppercase tracking-[0.06em]">{{ t('retag.fields') }}</h2>
-          <p class="font-mono text-[10px] tracking-[0.04em] text-foreground-muted mt-1">{{ t('retag.fieldsHint') }}</p>
+          <h2 class="font-display text-[13px] uppercase">{{ t('retag.fields') }}</h2>
+          <p class="font-mono text-[10px] text-foreground-muted mt-1">{{ t('retag.fieldsHint') }}</p>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
           <label
@@ -253,28 +253,28 @@ function resultClass(status?: string) {
       <!-- Actions -->
       <div v-if="matchedFiles.length" class="flex items-center gap-2">
         <button
-          class="btn btn-secondary font-mono text-[10.5px] tracking-[0.1em] uppercase disabled:opacity-50 disabled:cursor-not-allowed"
+          class="btn btn-secondary font-mono text-[10.5px] uppercase disabled:opacity-50 disabled:cursor-not-allowed"
           :disabled="isRunning || !anyFieldSelected || !selectedFiles.length"
           @click="run(true)"
         >
           {{ isRunning && dryRun ? t('retag.previewing') : t('retag.preview') }}
         </button>
         <button
-          class="btn btn-primary font-mono text-[10.5px] tracking-[0.1em] uppercase disabled:opacity-50 disabled:cursor-not-allowed"
+          class="btn btn-primary font-mono text-[10.5px] uppercase disabled:opacity-50 disabled:cursor-not-allowed"
           :disabled="isRunning || !anyFieldSelected || !selectedFiles.length"
           @click="run(false)"
         >
           {{ isRunning && !dryRun ? t('retag.running') : t('retag.run', { count: selectedFiles.length }) }}
         </button>
-        <button v-if="isRunning" class="btn btn-ghost font-mono text-[10.5px] tracking-[0.1em] uppercase" @click="cancel">{{ t('retag.cancel') }}</button>
+        <button v-if="isRunning" class="btn btn-ghost font-mono text-[10.5px] uppercase" @click="cancel">{{ t('retag.cancel') }}</button>
         <button
           v-if="!isRunning && failedFiles.length"
-          class="btn btn-ghost font-mono text-[10.5px] tracking-[0.1em] uppercase text-primary-400"
+          class="btn btn-ghost font-mono text-[10.5px] uppercase text-primary-400"
           @click="retryFailed"
         >
           {{ t('retag.retryFailed', { count: failedFiles.length }) }}
         </button>
-        <div v-if="isRunning" class="font-mono text-[11px] tracking-[0.08em] text-foreground-muted ml-2">
+        <div v-if="isRunning" class="font-mono text-[11px] text-foreground-muted ml-2">
           {{ progress.current }} / {{ progress.total }}
         </div>
       </div>
@@ -288,7 +288,7 @@ function resultClass(status?: string) {
       </div>
 
       <!-- Summary -->
-      <div v-if="Object.keys(results).length" class="font-mono text-[11px] tracking-[0.04em]">
+      <div v-if="Object.keys(results).length" class="font-mono text-[11px]">
         <span class="text-foreground">{{ summary.updated }} {{ dryRun ? t('retag.previewWouldChange') : t('retag.resultUpdated') }}</span>
         · <span class="text-foreground-muted">{{ summary.skipped }} {{ t('retag.resultSkipped') }}</span>
         · <span class="text-primary-400">{{ summary.failed }} {{ t('retag.resultFailed') }}</span>
@@ -297,7 +297,7 @@ function resultClass(status?: string) {
       <!-- Per-file results -->
       <div v-if="matchedFiles.length" class="bg-background-secondary/60 border border-line divide-y divide-line">
         <!-- Selection header: pick a subset, or just the failed ones, to retag -->
-        <div class="p-3 flex items-center gap-3 font-mono text-[10px] tracking-[0.04em] text-foreground-muted">
+        <div class="p-3 flex items-center gap-3 font-mono text-[10px] text-foreground-muted">
           <label class="flex items-center gap-2 cursor-pointer select-none">
             <input type="checkbox" v-model="allSelected" :disabled="isRunning" class="accent-primary-500" />
             <span>{{ t('retag.selectAll') }}</span>
@@ -305,7 +305,7 @@ function resultClass(status?: string) {
           <span>· {{ t('retag.selectedCount', { count: selectedFiles.length }) }}</span>
           <button
             v-if="failedFiles.length && !isRunning"
-            class="text-primary-400 hover:underline uppercase tracking-[0.08em]"
+            class="text-primary-400 hover:underline uppercase"
             @click="selectFailedOnly"
           >
             {{ t('retag.selectFailed', { count: failedFiles.length }) }}
@@ -359,7 +359,7 @@ function resultClass(status?: string) {
           <div v-if="results[f.path]" class="flex items-center gap-2 flex-shrink-0">
             <button
               v-if="results[f.path].status === 'failed' && !isRunning"
-              class="font-mono text-[10px] tracking-[0.08em] uppercase text-primary-400 hover:underline"
+              class="font-mono text-[10px] uppercase text-primary-400 hover:underline"
               @click="retryOne(f)"
             >
               {{ t('retag.retry') }}
@@ -369,10 +369,10 @@ function resultClass(status?: string) {
             <span
               v-if="results[f.path].source === 'qobuz'"
               v-tooltip="t('retag.viaQobuzTip')"
-              class="font-mono text-[9px] px-1 py-px border border-qobuz-500/50 text-qobuz-400 bg-qobuz-500/10 tracking-[0.08em] cursor-help"
+              class="font-mono text-[10px] px-1 py-px border border-qobuz-500/50 text-qobuz-400 bg-qobuz-500/10 cursor-help"
             >Q</span>
             <span
-              class="font-mono text-[10px] tracking-[0.08em] uppercase font-medium"
+              class="font-mono text-[10px] uppercase font-medium"
               :class="resultClass(results[f.path].status)"
             >
               {{ results[f.path].status === 'pending' ? '…' :
@@ -384,7 +384,7 @@ function resultClass(status?: string) {
       </div>
 
       <!-- No-ISRC notice -->
-      <p v-if="files.length && skippedCount > 0" class="font-mono text-[10px] tracking-[0.04em] text-foreground-muted">
+      <p v-if="files.length && skippedCount > 0" class="font-mono text-[10px] text-foreground-muted">
         {{ t('retag.noIsrcWarning') }}
       </p>
     </div>

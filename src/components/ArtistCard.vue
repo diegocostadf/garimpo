@@ -98,7 +98,7 @@ const contextMenuItems = computed(() => [
     <h3 class="text-[13px] font-semibold truncate group-hover:text-primary-400 transition-colors">
       {{ artist.name }}
     </h3>
-    <p class="font-mono text-[9.5px] tracking-[0.16em] uppercase text-foreground-muted mt-0.5">{{ t('common.artist') }}</p>
+    <p class="font-mono text-[10px] uppercase text-foreground-muted mt-0.5">{{ t('common.artist') }}</p>
 
     <!-- Context Menu -->
     <ContextMenu

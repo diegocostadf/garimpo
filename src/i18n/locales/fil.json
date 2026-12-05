@@ -204,7 +204,8 @@
     "topArtistsIn": "Top {count} na Artist sa {country}",
     "topPlaylistsIn": "Top {count} na Playlist sa {country}",
     "noChartData": "Walang available na chart data",
-    "worldwide": "Buong Mundo"
+    "worldwide": "Buong Mundo",
+    "in": "Most played in {country}"
   },
   "favorites": {
     "title": "Mga Paborito",
@@ -831,7 +832,8 @@
     "removeFromFavorites": "Alisin sa mga paborito",
     "download": "I-download",
     "inQueue": "Nasa download queue na",
-    "alreadyDownloaded": "Na-download na"
+    "alreadyDownloaded": "Na-download na",
+    "explicit": "Explicit"
   },
   "albumView": {
     "downloadAlbum": "I-download ang album",
@@ -844,7 +846,13 @@
     "tracksCount": "{count} kanta, {duration}",
     "downloading": "Nagda-download...",
     "inQueue": "Nasa queue na",
-    "alreadyDownloaded": "Na-download Na"
+    "alreadyDownloaded": "Na-download Na",
+    "types": {
+      "album": "Album",
+      "ep": "EP",
+      "single": "Single",
+      "compilation": "Compilation"
+    }
   },
   "artistView": {
     "downloadTopTracks": "I-download ang top tracks",
@@ -884,7 +892,8 @@
     "downloading": "Nagda-download...",
     "inQueue": "Nasa queue na",
     "alreadyDownloaded": "Na-download Na",
-    "loadingTracks": "Nilo-load ang mga track..."
+    "loadingTracks": "Nilo-load ang mga track...",
+    "diff": "{existing} already downloaded · {n} new"
   },
   "downloadPanel": {
     "downloads": "Mga Download",
@@ -1207,7 +1216,8 @@
     "loading": "Naglo-load",
     "minimizeWindow": "I-minimize ang window",
     "maximizeWindow": "I-maximize ang window",
-    "closeWindow": "Isara ang window"
+    "closeWindow": "Isara ang window",
+    "skipToContent": "Skip to content"
   },
   "newReleases": {
     "title": "Mga Bagong Labas",
@@ -1636,7 +1646,8 @@
     "signUp": "Create account",
     "creating": "Creating…",
     "haveAccount": "I already have an account",
-    "createAccount": "Create account"
+    "createAccount": "Create account",
+    "lockedBodyNoPlan": "This module is not part of your current plan. Ask the administrator to enable it, then check again."
   },
   "onboarding": {
     "steps": {

@@ -375,7 +375,8 @@ async function performQobuzSearch(seq: number) {
 // Spotify, Apple Music, YouTube, Tidal and Beatport links are converted before
 // anything is downloaded: songs show their Deezer match here, albums and
 // artists open their Deezer page, playlists go to the converter.
-const CONVERT_HOSTS = ['spotify.com', 'spotify.link', 'spotify.app.link', 'music.apple.com', 'itunes.apple.com', 'apple.co', 'youtube.com', 'youtu.be', 'tidal.com', 'beatport.com']
+const CONVERT_HOSTS = ['spotify.com', 'spotify.link', 'spotify.app.link', 'music.apple.com', 'itunes.apple.com', 'apple.co', 'youtube.com', 'youtu.be', 'tidal.com', 'beatport.com',
+  'deezer.com', 'deezer.page.link', 'dzr.page.link', 'link.deezer.com', 'timmusic.com.br', 'timmusic.page.link']
 const SERVICE_NAMES: Record<string, string> = { spotify: 'Spotify', applemusic: 'Apple Music', youtube: 'YouTube', youtubemusic: 'YouTube Music', tidal: 'Tidal', beatport: 'Beatport', qobuz: 'Qobuz', deezer: 'Deezer', timmusic: 'TIM Music' }
 interface Converted {
   service: string
@@ -390,6 +391,7 @@ const convertError = ref('')
 
 function isConvertibleLink(q: string): boolean {
   if (/\s/.test(q)) return false
+  // Several Deezer links pasted at once are a bulk download, handled on paste.
   return q.startsWith('spotify:') || textContainsHostUrl(q, CONVERT_HOSTS)
 }
 
@@ -406,16 +408,19 @@ async function convertLink(url: string) {
     if (seq !== searchSeq) return
     const from = SERVICE_NAMES[r.service] || r.service
     if (r.kind === 'playlist') {
-      router.push({ path: '/convert', query: { url } })
+      // A Deezer playlist opens as is; playlists from other services are converted first.
+      if (r.deezer) router.push(`/playlist/${r.deezer.id}`)
+      else router.push({ path: '/convert', query: { url } })
       return
     }
+    const onDeezer = r.service === 'deezer' || r.service === 'timmusic'
     if (r.deezer && r.kind === 'album') {
-      toastStore.success(t('linkConvert.opened', { service: from }))
+      if (!onDeezer) toastStore.success(t('linkConvert.opened', { service: from }))
       router.push(`/album/${r.deezer.id}`)
       return
     }
     if (r.deezer && r.kind === 'artist') {
-      toastStore.success(t('linkConvert.opened', { service: from }))
+      if (!onDeezer) toastStore.success(t('linkConvert.opened', { service: from }))
       router.push(`/artist/${r.deezer.id}`)
       return
     }
@@ -453,9 +458,15 @@ async function performSearch() {
     convertLink(query)
     return
   }
-  // Deezer and Qobuz links open in the Link Analyzer.
-  if (textContainsHostUrl(query, ['deezer.com', 'deezer.page.link', 'qobuz.com'])) {
-    router.push({ path: '/analyzer', query: { url: query } })
+  // Qobuz links open the Qobuz page in Garimpo; a single song is converted to Deezer.
+  const qobuz = !/\s/.test(query) && textContainsHostUrl(query, ['qobuz.com'])
+    ? /qobuz\.com\/(?:[a-z]{2}-[a-z]{2}\/)?(album|playlist|artist|interpreter|track)\/(?:[^/?#]+\/)*?([A-Za-z0-9]+)(?:[/?#]|$)/i.exec(query)
+    : null
+  if (qobuz) {
+    const kind = qobuz[1].toLowerCase()
+    if (kind === 'track') { addToHistory(query); convertLink(query); return }
+    const path = kind === 'interpreter' ? 'artist' : kind
+    router.push({ path: `/${path}/${qobuz[2]}`, query: { source: 'qobuz' } })
     return
   }
 
@@ -844,7 +855,7 @@ const contextMenuItems = computed(() => {
                 : 'border-line focus-within:border-primary-500'"
             >
 <span class="flex items-center pl-4 select-none" :class="searchSource === 'qobuz' ? 'text-qobuz-600' : 'text-foreground-muted'" aria-hidden="true"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5" /></svg></span>
-              <input
+              <input :aria-label="t('search.placeholder')"
                 v-model="searchQuery"
                 type="text"
                 :placeholder="t('search.placeholder')"
@@ -858,11 +869,11 @@ const contextMenuItems = computed(() => {
             </div>
             <!-- Source selector: search Deezer or Qobuz's catalog -->
             <div class="mt-2 flex items-center gap-2">
-              <span class="font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted">{{ t('common.source') }}</span>
+              <span class="font-mono text-[10px] uppercase text-foreground-muted">{{ t('common.source') }}</span>
               <button
                 type="button"
                 @click="setSearchSource('deezer')"
-                class="font-mono text-[10px] tracking-[0.12em] uppercase px-2.5 py-1 border transition-colors"
+                class="font-mono text-[10px] uppercase px-2.5 py-1 border transition-colors"
                 :class="searchSource === 'deezer' ? 'border-primary-500/60 text-primary-400 bg-primary-500/10' : 'border-line text-foreground-muted hover:text-foreground'"
               >Deezer</button>
               <button
@@ -870,12 +881,12 @@ const contextMenuItems = computed(() => {
                 @click="qobuzConnected ? setSearchSource('qobuz') : null"
                 :disabled="!qobuzConnected"
                 :title="qobuzConnected ? '' : t('qobuz.connectAccountInSettings')"
-                class="font-mono text-[10px] tracking-[0.12em] uppercase px-2.5 py-1 border transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                class="font-mono text-[10px] uppercase px-2.5 py-1 border transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 :class="searchSource === 'qobuz' ? 'border-qobuz-500/60 text-qobuz-400 bg-qobuz-500/10' : 'border-line text-foreground-muted hover:text-foreground'"
-              >Qobuz <span class="text-[8px] align-top">HI-RES</span></button>
+              >Qobuz <span class="ml-1 text-[10px]">Hi-Res</span></button>
             </div>
-            <div class="mt-2 font-mono text-[10px] tracking-[0.06em] uppercase text-foreground-muted">{{ t('search.searchHint') }}</div>
-            <div class="mt-1 font-mono text-[10px] tracking-[0.04em] text-foreground-muted">{{ t('search.searchHintPaste') }}</div>
+            <p class="mt-2 text-xs text-foreground-muted">{{ t('search.searchHint') }}</p>
+            <div class="mt-1 font-mono text-[10px] text-foreground-muted">{{ t('search.searchHintPaste') }}</div>
 
           <!-- Search History Dropdown -->
           <div
@@ -883,11 +894,11 @@ const contextMenuItems = computed(() => {
             class="absolute top-full left-0 right-0 mt-1 bg-background-secondary shadow-xl border border-line overflow-hidden z-20"
           >
             <div class="flex items-center justify-between px-3 py-2 border-b border-line">
-              <span class="font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted">{{ t('search.recentSearches') }}</span>
+              <span class="font-mono text-[10px] uppercase text-foreground-muted">{{ t('search.recentSearches') }}</span>
               <button
                 type="button"
                 @click.stop="clearHistory"
-                class="font-mono text-[9.5px] tracking-[0.12em] uppercase text-foreground-muted hover:text-primary-400 transition-colors"
+                class="font-mono text-[10px] uppercase text-foreground-muted hover:text-primary-400 transition-colors"
               >
                 {{ t('search.clearHistory') }}
               </button>
@@ -926,7 +937,7 @@ const contextMenuItems = computed(() => {
             v-for="tab in tabs"
             :key="tab.id"
             @click="changeTab(tab.id as typeof activeTab)"
-            class="px-3 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] border transition-colors flex items-center gap-2"
+            class="px-3 py-1.5 font-mono text-[10.5px] uppercase border transition-colors flex items-center gap-2"
             :class="activeTab === tab.id
               ? 'text-primary-400 border-primary-500/60 bg-primary-500/10'
               : 'text-foreground-muted border-line hover:text-foreground hover:border-line-strong'"
@@ -934,7 +945,7 @@ const contextMenuItems = computed(() => {
             {{ tab.label }}
             <span
               v-if="tab.id !== 'all' && resultCounts[tab.id + 's' as keyof typeof resultCounts] > 0"
-              class="text-[9.5px]"
+              class="text-[10px]"
               :class="activeTab === tab.id ? 'text-primary-500/80' : 'text-foreground-muted'"
             >
               {{ resultCounts[tab.id + 's' as keyof typeof resultCounts].toLocaleString() }}
@@ -946,7 +957,7 @@ const contextMenuItems = computed(() => {
         <button
           v-if="results.tracks.length > 0 || results.albums.length > 0"
           @click="toggleSelectionMode"
-          class="px-3 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] border transition-colors flex items-center gap-2"
+          class="px-3 py-1.5 font-mono text-[10.5px] uppercase border transition-colors flex items-center gap-2"
           :class="isSelectionMode
             ? 'text-primary-400 border-primary-500/60 bg-primary-500/10'
             : 'text-foreground-muted border-line hover:text-foreground hover:border-line-strong'"
@@ -964,27 +975,27 @@ const contextMenuItems = computed(() => {
         class="flex items-center justify-between border border-line bg-background-secondary/70 px-4 py-2 mt-3"
       >
         <div class="flex items-center gap-4">
-          <span class="font-mono text-[10.5px] tracking-[0.08em] uppercase text-foreground-muted">
+          <span class="font-mono text-[10.5px] uppercase text-foreground-muted">
             {{ selectedCount }} {{ t('search.selected') }}
           </span>
           <button
             v-if="results.tracks.length > 0 && (activeTab === 'all' || activeTab === 'track')"
             @click="selectAllTracks"
-            class="font-mono text-[10.5px] tracking-[0.08em] uppercase text-primary-400 hover:text-primary-300"
+            class="font-mono text-[10.5px] uppercase text-primary-400 hover:text-primary-300"
           >
             {{ t('search.selectAllTracks') }}
           </button>
           <button
             v-if="results.albums.length > 0 && (activeTab === 'all' || activeTab === 'album')"
             @click="selectAllAlbums"
-            class="font-mono text-[10.5px] tracking-[0.08em] uppercase text-primary-400 hover:text-primary-300"
+            class="font-mono text-[10.5px] uppercase text-primary-400 hover:text-primary-300"
           >
             {{ t('search.selectAllAlbums') }}
           </button>
           <button
             v-if="selectedCount > 0"
             @click="clearSelection"
-            class="font-mono text-[10.5px] tracking-[0.08em] uppercase text-foreground-muted hover:text-foreground"
+            class="font-mono text-[10.5px] uppercase text-foreground-muted hover:text-foreground"
           >
             {{ t('search.clearSelection') }}
           </button>
@@ -993,7 +1004,7 @@ const contextMenuItems = computed(() => {
           v-if="selectedCount > 0"
           @click="downloadSelected"
           :disabled="isDownloadingSelected"
-          class="btn btn-primary font-mono text-[11px] tracking-[0.1em] uppercase flex items-center gap-2"
+          class="btn btn-primary font-mono text-[11px] uppercase flex items-center gap-2"
         >
           <svg v-if="!isDownloadingSelected" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -1066,7 +1077,7 @@ const contextMenuItems = computed(() => {
       <!-- Tracks -->
       <section v-if="results.tracks.length > 0 && (activeTab === 'all' || activeTab === 'track')">
         <div class="flex items-center gap-3 mb-3">
-          <h2 class="font-display text-[14px] uppercase tracking-[0.06em]">{{ t('search.tracks') }}<span v-if="searchSource === 'qobuz'" class="ml-2 font-mono text-[9px] px-1.5 py-0.5 border border-qobuz-500/40 text-qobuz-400 tracking-[0.12em] align-middle">QOBUZ</span></h2>
+          <h2 class="font-display text-[14px] uppercase">{{ t('search.tracks') }}<span v-if="searchSource === 'qobuz'" class="ml-2 font-mono text-[10px] px-1.5 py-0.5 border border-qobuz-500/40 text-qobuz-400 align-middle">QOBUZ</span></h2>
           <span v-if="pagination.tracks.total" class="font-mono text-[10px] text-foreground-muted">
             {{ results.tracks.length.toLocaleString() }} / {{ pagination.tracks.total.toLocaleString() }}
           </span>
@@ -1102,7 +1113,7 @@ const contextMenuItems = computed(() => {
           <button
             @click="loadMore('track')"
             :disabled="pagination.tracks.loading"
-            class="px-8 py-2 font-mono text-[10.5px] tracking-[0.12em] uppercase border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors disabled:opacity-50"
+            class="px-8 py-2 font-mono text-[10.5px] uppercase border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors disabled:opacity-50"
           >
             <span v-if="pagination.tracks.loading" class="flex items-center gap-2">
               <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
@@ -1119,7 +1130,7 @@ const contextMenuItems = computed(() => {
       <!-- Albums -->
       <section v-if="results.albums.length > 0 && (activeTab === 'all' || activeTab === 'album')">
         <div class="flex items-center gap-3 mb-3">
-          <h2 class="font-display text-[14px] uppercase tracking-[0.06em]">{{ t('search.albums') }}<span v-if="searchSource === 'qobuz'" class="ml-2 font-mono text-[9px] px-1.5 py-0.5 border border-qobuz-500/40 text-qobuz-400 tracking-[0.12em] align-middle">QOBUZ</span></h2>
+          <h2 class="font-display text-[14px] uppercase">{{ t('search.albums') }}<span v-if="searchSource === 'qobuz'" class="ml-2 font-mono text-[10px] px-1.5 py-0.5 border border-qobuz-500/40 text-qobuz-400 align-middle">QOBUZ</span></h2>
           <span v-if="pagination.albums.total" class="font-mono text-[10px] text-foreground-muted">
             {{ results.albums.length.toLocaleString() }} / {{ pagination.albums.total.toLocaleString() }}
           </span>
@@ -1160,7 +1171,7 @@ const contextMenuItems = computed(() => {
           <button
             @click="loadMore('album')"
             :disabled="pagination.albums.loading"
-            class="px-8 py-2 font-mono text-[10.5px] tracking-[0.12em] uppercase border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors disabled:opacity-50"
+            class="px-8 py-2 font-mono text-[10.5px] uppercase border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors disabled:opacity-50"
           >
             <span v-if="pagination.albums.loading" class="flex items-center gap-2">
               <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
@@ -1177,7 +1188,7 @@ const contextMenuItems = computed(() => {
       <!-- Artists -->
       <section v-if="results.artists.length > 0 && (activeTab === 'all' || activeTab === 'artist')">
         <div class="flex items-center gap-3 mb-3">
-          <h2 class="font-display text-[14px] uppercase tracking-[0.06em]">{{ t('search.artists') }}</h2>
+          <h2 class="font-display text-[14px] uppercase">{{ t('search.artists') }}</h2>
           <span v-if="pagination.artists.total" class="font-mono text-[10px] text-foreground-muted">
             {{ results.artists.length.toLocaleString() }} / {{ pagination.artists.total.toLocaleString() }}
           </span>
@@ -1195,7 +1206,7 @@ const contextMenuItems = computed(() => {
           <button
             @click="loadMore('artist')"
             :disabled="pagination.artists.loading"
-            class="px-8 py-2 font-mono text-[10.5px] tracking-[0.12em] uppercase border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors disabled:opacity-50"
+            class="px-8 py-2 font-mono text-[10.5px] uppercase border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors disabled:opacity-50"
           >
             <span v-if="pagination.artists.loading" class="flex items-center gap-2">
               <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
@@ -1212,7 +1223,7 @@ const contextMenuItems = computed(() => {
       <!-- Playlists -->
       <section v-if="results.playlists.length > 0 && (activeTab === 'all' || activeTab === 'playlist')">
         <div class="flex items-center gap-3 mb-3">
-          <h2 class="font-display text-[14px] uppercase tracking-[0.06em]">{{ t('search.playlists') }}</h2>
+          <h2 class="font-display text-[14px] uppercase">{{ t('search.playlists') }}</h2>
           <span v-if="pagination.playlists.total" class="font-mono text-[10px] text-foreground-muted">
             {{ results.playlists.length.toLocaleString() }} / {{ pagination.playlists.total.toLocaleString() }}
           </span>
@@ -1240,7 +1251,7 @@ const contextMenuItems = computed(() => {
           <button
             @click="loadMore('playlist')"
             :disabled="pagination.playlists.loading"
-            class="px-8 py-2 font-mono text-[10.5px] tracking-[0.12em] uppercase border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors disabled:opacity-50"
+            class="px-8 py-2 font-mono text-[10.5px] uppercase border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors disabled:opacity-50"
           >
             <span v-if="pagination.playlists.loading" class="flex items-center gap-2">
               <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">

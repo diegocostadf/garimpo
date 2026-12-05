@@ -334,7 +334,7 @@ onBeforeUnmount(() => { if (poll) clearTimeout(poll) })
     <!-- Step 1: where it comes from -->
     <section v-if="!playlist" class="flex flex-col gap-5" data-testid="convert-source">
       <h2 class="text-lg font-semibold"><span class="font-mono text-primary-400 mr-2">01</span>{{ t('convert.whereFrom') }}</h2>
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2" role="radiogroup" :aria-label="t('convert.from')">
+      <div class="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2" role="radiogroup" :aria-label="t('convert.from')">
         <button
           v-for="s in SOURCES"
           :key="s.id"
@@ -485,7 +485,7 @@ onBeforeUnmount(() => { if (poll) clearTimeout(poll) })
           <div class="flex-1 min-w-0 grid grid-cols-2 gap-4 items-center">
             <div class="min-w-0">
               <p class="text-sm truncate">{{ row.item.source.title }}</p>
-              <p class="text-xs text-foreground-muted truncate">{{ row.item.source.artist || '—' }} <span v-if="row.item.source.durationMs" class="font-mono">· {{ fmt(row.item.source.durationMs) }}</span></p>
+              <p class="text-xs text-foreground-muted truncate">{{ row.item.source.artist || t('common.unknownArtist') }} <span v-if="row.item.source.durationMs" class="font-mono">· {{ fmt(row.item.source.durationMs) }}</span></p>
             </div>
             <div v-if="row.item.deezer" class="min-w-0 flex items-center gap-3">
               <button type="button" @click="preview(row.item)" :aria-label="t('player.play')" class="relative w-10 h-10 rounded-full overflow-hidden flex-none group">
@@ -504,7 +504,7 @@ onBeforeUnmount(() => { if (poll) clearTimeout(poll) })
           </div>
           <span
             v-if="row.item.deezer"
-            class="font-mono text-[10px] uppercase px-2.5 py-1 rounded-full border"
+            class="text-sm px-2.5 py-1 rounded-full border"
             :class="row.item.matchType === 'isrc' || row.item.confidence >= 85 ? 'border-line-strong text-foreground' : 'border-primary-500 text-primary-400'"
             :title="t('convert.confidenceHint')"
           >{{ row.item.matchType === 'isrc' ? 'ISRC' : row.item.confidence + '%' }}</span>
@@ -518,7 +518,7 @@ onBeforeUnmount(() => { if (poll) clearTimeout(poll) })
           <span class="font-mono text-[11px] w-8 text-foreground-muted text-right">{{ String(i + 1).padStart(2, '0') }}</span>
           <div class="flex-1 min-w-0">
             <p class="text-sm truncate">{{ s.title }}</p>
-            <p class="text-xs text-foreground-muted truncate">{{ s.artist || '—' }}</p>
+            <p class="text-xs text-foreground-muted truncate">{{ s.artist || t('common.unknownArtist') }}</p>
           </div>
           <span class="font-mono text-[11px] text-foreground-muted">{{ fmt(s.durationMs) }}</span>
         </li>

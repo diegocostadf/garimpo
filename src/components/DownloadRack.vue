@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDownloadStore } from '../stores/downloadStore'
 import { useSettingsStore } from '../stores/settingsStore'
@@ -15,7 +15,21 @@ const settingsStore = useSettingsStore()
 
 const COLLAPSED_KEY = 'garimpoRackCollapsed'
 const collapsed = ref((() => { try { return localStorage.getItem(COLLAPSED_KEY) === 'true' } catch { return false } })())
+// In a narrow window (under 1280px) the desk starts as a slim strip so the
+// page keeps its room; opening it there lasts until the window is widened.
+const NARROW = 1280
+const winWidth = ref(typeof window !== 'undefined' ? window.innerWidth : 1440)
+const openWhileNarrow = ref(false)
+const narrow = computed(() => winWidth.value < NARROW)
+const isCollapsed = computed(() => narrow.value ? !openWhileNarrow.value : collapsed.value)
+const onResize = () => {
+  winWidth.value = window.innerWidth
+  if (!narrow.value) openWhileNarrow.value = false
+}
+onMounted(() => window.addEventListener('resize', onResize))
+onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 function toggle() {
+  if (narrow.value) { openWhileNarrow.value = !openWhileNarrow.value; return }
   collapsed.value = !collapsed.value
   try { localStorage.setItem(COLLAPSED_KEY, String(collapsed.value)) } catch { /* private mode */ }
 }
@@ -75,11 +89,11 @@ function togglePause() {
   <aside
     :aria-label="t('rack.title')"
     class="flex-shrink-0 bg-background-secondary border-l border-line flex flex-col transition-[width] duration-300"
-    :class="collapsed ? 'w-[60px]' : 'w-[340px]'"
+    :class="isCollapsed ? 'w-[60px]' : narrow ? 'w-[300px]' : 'w-[340px]'"
   >
     <!-- Collapsed strip -->
     <button
-      v-if="collapsed"
+      v-if="isCollapsed"
       type="button"
       @click="toggle"
       :aria-label="t('rack.expand')"
@@ -100,7 +114,7 @@ function togglePause() {
               {{ t('rack.live', { n: liveCount }) }} · {{ t('rack.stored', { n: savedCount }) }}
             </span>
           </div>
-          <button type="button" @click="toggle" :aria-label="t('rack.collapse')" :title="t('rack.collapse')" class="w-9 h-9 -mr-2 rounded-full flex items-center justify-center text-foreground-muted hover:bg-hover hover:text-foreground">
+          <button type="button" @click="toggle" :aria-label="t('rack.collapse')" :title="t('rack.collapse')" class="w-11 h-11 -mr-2 -mt-1 rounded-full flex items-center justify-center text-foreground-muted hover:bg-hover hover:text-foreground">
             <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
           </button>
         </div>

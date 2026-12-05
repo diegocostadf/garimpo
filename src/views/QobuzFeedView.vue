@@ -95,8 +95,8 @@ onMounted(loadPage)
     <BackButton />
 
     <div class="flex items-center gap-3 flex-wrap">
-      <h1 class="font-display uppercase text-[22px] tracking-[0.02em]">{{ title }}</h1>
-      <span class="font-mono text-[9px] px-1.5 py-0.5 border border-qobuz-500/40 text-qobuz-400 tracking-[0.12em]">QOBUZ</span>
+      <h1 class="font-display uppercase text-[22px]">{{ title }}</h1>
+      <span class="font-mono text-[10px] px-1.5 py-0.5 border border-qobuz-500/40 text-qobuz-400">QOBUZ</span>
       <span v-if="total" class="font-mono text-[10px] text-foreground-muted">{{ items.length }} / {{ total }}</span>
       <div class="flex-1"></div>
       <!-- Sort over loaded items -->
@@ -105,7 +105,7 @@ onMounted(loadPage)
           v-for="m in (['default','name','tracks'] as const)"
           :key="m"
           @click="sortMode = m"
-          class="font-mono text-[9.5px] tracking-[0.1em] uppercase px-2 py-0.5 border transition-colors"
+          class="font-mono text-[10px] uppercase px-2 py-0.5 border transition-colors"
           :class="sortMode === m ? 'border-qobuz-500/60 text-qobuz-400 bg-qobuz-500/10' : 'border-line text-foreground-muted hover:text-foreground'"
         >{{ t('qobuz.sort' + m.charAt(0).toUpperCase() + m.slice(1)) }}</button>
       </div>
@@ -135,7 +135,7 @@ onMounted(loadPage)
       <div v-else-if="items.length < total" class="text-center pb-8">
         <button
           @click="loadPage"
-          class="font-mono text-[10px] tracking-[0.16em] uppercase px-5 py-2 border border-qobuz-500/50 text-qobuz-400 hover:bg-qobuz-500 hover:text-background-main transition-colors"
+          class="font-mono text-[10px] uppercase px-5 py-2 border border-qobuz-500/50 text-qobuz-400 hover:bg-qobuz-500 hover:text-background-main transition-colors"
         >{{ t('qobuz.more') }} ({{ items.length }}/{{ total }})</button>
       </div>
     </template>

@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.6.1] - 2026-12-05
+
+### Melhorias
+- Janela pequena: a fila de downloads se recolhe sozinha abaixo de 1280px, o menu se ajusta à altura e nada fica cortado.
+- Um só caminho para links: cole o link na busca, na tela inicial ou em qualquer lugar do app. O Analisador de links saiu, porque fazia o mesmo.
+- Links do Deezer, TIM Music e Qobuz colados na busca abrem direto a página certa.
+- Cabeçalhos de álbum, artista e playlist no mesmo padrão. Data e tipo do disco em português, número de fãs no formato local.
+- Gêneros abre no Deezer. A aba Qobuz só aparece com a conta conectada, e erros aparecem em linguagem simples.
+- Faixas explícitas não ficam mais vermelhas (vermelho é só para o que está tocando).
+- Nomes alinhados: Paradas, Corrigir tags, Com falha, do Deezer. Termos técnicos trocados em Ajustes (código de acesso, Qualidade, Baixar com pausas, Substituir).
+- Primeiro acesso em dois passos (Deezer e Qobuz), com numeração certa.
+- A página de Downloads deixou de repetir os números da fila.
+- Acessibilidade: link para pular ao conteúdo, foco visível pelo teclado, rótulos em todos os campos, alvos de toque de 44px e caixas de seleção maiores.
+- Visual: sem espaçamento largo nas letras, texto mínimo de 10px, botões da atualização na mesma linha, tema "Spotify" renomeado para "Green".
+
+### Correções
+- A sincronização de playlists do Spotify agora lê a página pública, sem depender da API bloqueada.
+- Paradas sem dados não mostram mais "Top 0".
+
 ## [0.6.0] - 2026-12-05
 
 ### Novidades

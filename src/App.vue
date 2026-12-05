@@ -184,13 +184,16 @@ function handleGlobalPaste(e: ClipboardEvent) {
 
   const text = e.clipboardData?.getData('text') || ''
 
-  // Check for share links and Spotify URLs — route to Link Analyzer for resolution.
-  // Deezer side stays narrow (share/short links only, NOT bare deezer.com) to
-  // preserve the prior global-paste behavior; matched by host, not substring.
-  if (textContainsHostUrl(text, ['link.deezer.com', 'deezer.page.link', 'open.spotify.com', 'link.spotify.com', 'spotify.link']) ||
-      text.startsWith('spotify:')) {
+  // One link from a streaming service: the search converts it to Deezer.
+  // Deezer side stays narrow (share/short links only, NOT bare deezer.com) so a
+  // paste of several deezer.com links still becomes a bulk download below.
+  const one = text.trim()
+  if (!/\s/.test(one) && (one.startsWith('spotify:') || textContainsHostUrl(one, [
+    'link.deezer.com', 'deezer.page.link', 'open.spotify.com', 'link.spotify.com', 'spotify.link',
+    'music.apple.com', 'music.youtube.com', 'tidal.com', 'beatport.com', 'qobuz.com'
+  ]))) {
     e.preventDefault()
-    router.push({ path: '/analyzer', query: { url: text.trim() } })
+    router.push({ path: '/search', query: { q: one } })
     return
   }
 
@@ -227,6 +230,8 @@ onBeforeUnmount(() => {
       :show="showShortcutsHelp"
       @close="showShortcutsHelp = false"
     />
+
+    <a href="#main-content" class="skip-link">{{ t('accessibility.skipToContent') }}</a>
 
     <!-- Title Bar (for frameless window) -->
     <TitleBar />
@@ -277,7 +282,7 @@ onBeforeUnmount(() => {
       <Sidebar />
 
       <!-- Main Content -->
-      <main class="relative flex-1 overflow-hidden flex flex-col">
+      <main id="main-content" tabindex="-1" class="relative flex-1 overflow-hidden flex flex-col outline-none">
         <div class="flex-1 overflow-y-auto px-10 py-8">
           <router-view v-slot="{ Component }">
             <transition name="fade" mode="out-in">

@@ -261,15 +261,15 @@ const contextMenuItems = computed(() => {
 
     <template v-else-if="playlist">
       <!-- Playlist Header -->
-      <div class="flex items-end gap-6" @contextmenu="openMenu">
+      <div class="flex flex-wrap items-end gap-6" @contextmenu="openMenu">
         <img
           :src="playlist.picture_xl || playlist.picture_big || playlist.picture_medium"
           :alt="playlist.title"
           class="w-48 h-48 object-cover border border-line shadow-2xl"
         />
-        <div class="flex-1">
-          <p class="font-mono text-[10px] tracking-[0.3em] uppercase text-primary-400 mb-2">{{ t('common.playlist') }}</p>
-          <h1 class="font-display uppercase text-[34px] leading-[1.02] tracking-[-0.01em] mb-2">{{ playlist.title }}</h1>
+        <div class="flex-1 min-w-[300px]">
+          <p class="font-mono text-[10px] uppercase text-primary-400 mb-2">{{ t('common.playlist') }}</p>
+          <h1 class="font-display uppercase text-[clamp(24px,2.6vw,34px)] leading-[1.02] tracking-[-0.01em] mb-2 break-words">{{ playlist.title }}</h1>
           <p v-if="playlist.description" class="text-foreground-muted mb-2">
             {{ playlist.description }}
           </p>
@@ -289,7 +289,7 @@ const contextMenuItems = computed(() => {
             </span>
             {{ t('playlistView.tracksCount', { count: tracks.length, duration: totalDuration }) }}
           </p>
-          <div class="flex gap-3">
+          <div class="flex flex-wrap gap-3">
             <button
               @click="downloadPlaylist"
               class="btn flex items-center gap-2"
@@ -330,7 +330,7 @@ const contextMenuItems = computed(() => {
             </button>
             <span v-if="trackDiff" class="text-xs text-foreground-muted flex items-center gap-1">
               <svg class="w-3 h-3 text-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
-              {{ trackDiff.existing }} already downloaded &middot; {{ trackDiff.newTracks }} new
+              {{ t('playlistView.diff', { existing: trackDiff.existing, n: trackDiff.newTracks }) }}
             </span>
             <button
               @click="toggleFavorite"

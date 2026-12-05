@@ -193,15 +193,15 @@ const sections = [
     <div class="relative overflow-hidden rounded-card border border-line bg-surface p-8">
       <div class="relative z-10">
         <h1 class="font-display uppercase text-[36px] leading-[1] tracking-[-0.01em] mb-2">Qobuz</h1>
-        <p class="font-mono text-[11px] tracking-[0.06em] uppercase text-foreground-muted mb-6">
+        <p class="text-sm text-foreground-muted mb-6">
           {{ t('qobuz.heroTagline') }}
         </p>
 
         <!-- Channel-scoped search — routes to the shared search view in Qobuz mode -->
         <form @submit.prevent="submitSearch" class="max-w-xl">
           <div class="flex items-stretch h-12 border border-qobuz-500/40 bg-background-main/60 focus-within:border-qobuz-500/70 transition-colors">
-            <span class="flex items-center px-3 font-mono text-[10.5px] font-bold tracking-[0.1em] bg-qobuz-500 text-background-main select-none">QUERY::QOBUZ</span>
-            <input
+            <span class="flex items-center px-3 font-mono text-[10.5px] font-bold bg-qobuz-500 text-background-main select-none">QUERY::QOBUZ</span>
+            <input :aria-label="t('search.placeholder')"
               v-model="searchQuery"
               type="text"
               :placeholder="t('search.placeholder')"
@@ -217,14 +217,14 @@ const sections = [
     <div v-if="!notConnected && genres.length > 0" class="flex flex-wrap gap-2">
       <button
         @click="setGenre(0)"
-        class="flex-shrink-0 font-mono text-[10px] tracking-[0.12em] uppercase px-2.5 py-1 border transition-colors"
+        class="flex-shrink-0 font-mono text-[10px] uppercase px-2.5 py-1 border transition-colors"
         :class="activeGenre === 0 ? 'border-qobuz-500/60 text-qobuz-400 bg-qobuz-500/10' : 'border-line text-foreground-muted hover:text-foreground'"
       >{{ t('search.all') }}</button>
       <button
         v-for="g in genres"
         :key="g.id"
         @click="setGenre(g.id)"
-        class="flex-shrink-0 font-mono text-[10px] tracking-[0.12em] uppercase px-2.5 py-1 border transition-colors whitespace-nowrap"
+        class="flex-shrink-0 font-mono text-[10px] uppercase px-2.5 py-1 border transition-colors whitespace-nowrap"
         :class="activeGenre === g.id ? 'border-qobuz-500/60 text-qobuz-400 bg-qobuz-500/10' : 'border-line text-foreground-muted hover:text-foreground'"
       >{{ g.name }}</button>
     </div>
@@ -235,7 +235,7 @@ const sections = [
       <p class="text-foreground-muted">{{ t('settings.qobuz.description') }}</p>
       <button
         @click="router.push('/settings')"
-        class="font-mono text-[11px] tracking-[0.12em] uppercase px-4 py-2 border border-qobuz-500/60 text-qobuz-400 hover:bg-qobuz-500 hover:text-background-main transition-colors"
+        class="font-mono text-[11px] uppercase px-4 py-2 border border-qobuz-500/60 text-qobuz-400 hover:bg-qobuz-500 hover:text-background-main transition-colors"
       >{{ t('qobuz.connectInSettings') }}</button>
     </div>
 
@@ -258,13 +258,13 @@ const sections = [
         <template v-if="s.data.value.length > 0">
           <div class="flex items-center justify-between mb-4">
             <div class="flex items-center gap-2">
-              <h2 class="font-display text-[15px] uppercase tracking-[0.06em]">{{ s.title }}</h2>
-              <span class="font-mono text-[9px] px-1.5 py-0.5 border border-qobuz-500/40 text-qobuz-400 tracking-[0.12em]">QOBUZ</span>
+              <h2 class="font-display text-[15px] uppercase">{{ s.title }}</h2>
+              <span class="font-mono text-[10px] px-1.5 py-0.5 border border-qobuz-500/40 text-qobuz-400">QOBUZ</span>
             </div>
             <router-link
               v-if="FEED_TYPE[s.key]"
               :to="{ path: '/qobuz/feed', query: { type: FEED_TYPE[s.key], title: s.title, ...(activeGenre ? { genre: activeGenre } : {}) } }"
-              class="font-mono text-[10px] tracking-[0.16em] uppercase text-qobuz-400 hover:text-qobuz-500 flex items-center gap-1"
+              class="font-mono text-[10px] uppercase text-qobuz-400 hover:text-qobuz-500 flex items-center gap-1"
             >{{ t('qobuz.seeAll') }}
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
@@ -278,7 +278,7 @@ const sections = [
             <button
               @click="loadMoreRow(s.key)"
               :disabled="loadingMore[s.key]"
-              class="font-mono text-[10px] tracking-[0.16em] uppercase px-4 py-1.5 border border-qobuz-500/50 text-qobuz-400 hover:bg-qobuz-500 hover:text-background-main transition-colors disabled:opacity-50"
+              class="font-mono text-[10px] uppercase px-4 py-1.5 border border-qobuz-500/50 text-qobuz-400 hover:bg-qobuz-500 hover:text-background-main transition-colors disabled:opacity-50"
             >{{ loadingMore[s.key] ? t('common.loading') : `${t('qobuz.more')} (${s.data.value.length}/${totals[s.key]})` }}</button>
           </div>
         </template>
@@ -288,12 +288,12 @@ const sections = [
       <section v-if="playlists.length > 0">
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center gap-2">
-            <h2 class="font-display text-[15px] uppercase tracking-[0.06em]">{{ t('qobuz.playlists') }}</h2>
-            <span class="font-mono text-[9px] px-1.5 py-0.5 border border-qobuz-500/40 text-qobuz-400 tracking-[0.12em]">QOBUZ</span>
+            <h2 class="font-display text-[15px] uppercase">{{ t('qobuz.playlists') }}</h2>
+            <span class="font-mono text-[10px] px-1.5 py-0.5 border border-qobuz-500/40 text-qobuz-400">QOBUZ</span>
           </div>
           <router-link
             :to="{ path: '/qobuz/feed', query: { type: 'playlists', title: 'Qobuz Playlists', ...(activeGenre ? { genre: activeGenre } : {}) } }"
-            class="font-mono text-[10px] tracking-[0.16em] uppercase text-qobuz-400 hover:text-qobuz-500 flex items-center gap-1"
+            class="font-mono text-[10px] uppercase text-qobuz-400 hover:text-qobuz-500 flex items-center gap-1"
           >{{ t('qobuz.seeAll') }}
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
@@ -307,7 +307,7 @@ const sections = [
           <button
             @click="loadMoreRow('playlists')"
             :disabled="loadingMore['playlists']"
-            class="font-mono text-[10px] tracking-[0.16em] uppercase px-4 py-1.5 border border-qobuz-500/50 text-qobuz-400 hover:bg-qobuz-500 hover:text-background-main transition-colors disabled:opacity-50"
+            class="font-mono text-[10px] uppercase px-4 py-1.5 border border-qobuz-500/50 text-qobuz-400 hover:bg-qobuz-500 hover:text-background-main transition-colors disabled:opacity-50"
           >{{ loadingMore['playlists'] ? t('common.loading') : `${t('qobuz.more')} (${playlists.length}/${totals['playlists']})` }}</button>
         </div>
       </section>

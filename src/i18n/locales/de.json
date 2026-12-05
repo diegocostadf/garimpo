@@ -204,7 +204,8 @@
     "topArtistsIn": "Top {count} Künstler in {country}",
     "topPlaylistsIn": "Top {count} Playlists in {country}",
     "noChartData": "Keine Chart-Daten verfügbar",
-    "worldwide": "Weltweit"
+    "worldwide": "Weltweit",
+    "in": "Most played in {country}"
   },
   "favorites": {
     "title": "Favoriten",
@@ -831,7 +832,8 @@
     "removeFromFavorites": "Aus Favoriten entfernen",
     "download": "Herunterladen",
     "inQueue": "Bereits in der Download-Warteschlange",
-    "alreadyDownloaded": "Bereits heruntergeladen"
+    "alreadyDownloaded": "Bereits heruntergeladen",
+    "explicit": "Explicit"
   },
   "albumView": {
     "downloadAlbum": "Album herunterladen",
@@ -844,7 +846,13 @@
     "tracksCount": "{count} Titel, {duration}",
     "downloading": "Wird heruntergeladen…",
     "inQueue": "Bereits in der Warteschlange",
-    "alreadyDownloaded": "Bereits heruntergeladen"
+    "alreadyDownloaded": "Bereits heruntergeladen",
+    "types": {
+      "album": "Album",
+      "ep": "EP",
+      "single": "Single",
+      "compilation": "Compilation"
+    }
   },
   "artistView": {
     "downloadTopTracks": "Top Titel herunterladen",
@@ -884,7 +892,8 @@
     "downloading": "Wird heruntergeladen…",
     "inQueue": "Bereits in der Warteschlange",
     "alreadyDownloaded": "Bereits heruntergeladen",
-    "loadingTracks": "Titel werden geladen…"
+    "loadingTracks": "Titel werden geladen…",
+    "diff": "{existing} already downloaded · {n} new"
   },
   "downloadPanel": {
     "downloads": "Downloads",
@@ -1207,7 +1216,8 @@
     "loading": "Wird geladen",
     "minimizeWindow": "Fenster minimieren",
     "maximizeWindow": "Fenster maximieren",
-    "closeWindow": "Fenster schließen"
+    "closeWindow": "Fenster schließen",
+    "skipToContent": "Skip to content"
   },
   "newReleases": {
     "title": "Neuerscheinungen",
@@ -1636,7 +1646,8 @@
     "signUp": "Create account",
     "creating": "Creating…",
     "haveAccount": "I already have an account",
-    "createAccount": "Create account"
+    "createAccount": "Create account",
+    "lockedBodyNoPlan": "This module is not part of your current plan. Ask the administrator to enable it, then check again."
   },
   "onboarding": {
     "steps": {

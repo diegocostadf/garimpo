@@ -25,9 +25,10 @@ const router = createRouter({
       component: () => import('./views/FavoritesView.vue')
     },
     {
+      // The Link Analyzer was folded into the search, which converts any link.
       path: '/analyzer',
       name: 'analyzer',
-      component: () => import('./views/LinkAnalyzerView.vue')
+      redirect: to => ({ path: '/search', query: to.query.url ? { q: String(to.query.url) } : {} })
     },
     {
       path: '/sync',

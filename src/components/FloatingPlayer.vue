@@ -187,12 +187,12 @@ const volume = computed({
       <!-- Stereo LED VU meter -->
       <div class="px-4 pt-3 flex flex-col gap-1" role="img" :aria-label="t('player.meters')">
         <div v-for="ch in ([0, 1] as const)" :key="ch" class="flex items-center gap-2">
-          <span class="font-mono text-[9px] w-2 text-foreground-muted">{{ ch === 0 ? 'L' : 'R' }}</span>
+          <span class="font-mono text-[10px] w-2 text-foreground-muted">{{ ch === 0 ? 'L' : 'R' }}</span>
           <div class="flex-1 grid gap-[3px]" :style="{ gridTemplateColumns: `repeat(${SEGMENTS}, minmax(0, 1fr))` }">
             <span v-for="i in segs" :key="i" class="h-[6px] rounded-[2px] transition-colors duration-75" :class="segClass(ch, i)" />
           </div>
         </div>
-        <div class="flex justify-between pl-4 font-mono text-[8px] text-foreground-muted" aria-hidden="true">
+        <div class="flex justify-between pl-4 font-mono text-[10px] text-foreground-muted" aria-hidden="true">
           <span>-42</span><span>-24</span><span>-12</span><span>-6</span><span>0 dB</span>
         </div>
       </div>

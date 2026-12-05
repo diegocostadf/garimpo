@@ -221,7 +221,8 @@
     "topArtistsIn": "Топ {count} извођача у {country}",
     "topPlaylistsIn": "Топ {count} плејлиста у {country}",
     "noChartData": "Подаци листе нису доступни",
-    "worldwide": "Цео свет"
+    "worldwide": "Цео свет",
+    "in": "Most played in {country}"
   },
   "favorites": {
     "title": "Омиљено",
@@ -848,7 +849,8 @@
     "removeFromFavorites": "Уклони из омиљеног",
     "download": "Преузми",
     "inQueue": "Већ је у реду за преузимање",
-    "alreadyDownloaded": "Већ преузето"
+    "alreadyDownloaded": "Већ преузето",
+    "explicit": "Explicit"
   },
   "albumView": {
     "downloadAlbum": "Преузми албум",
@@ -861,7 +863,13 @@
     "selectAll": "Изабери све",
     "selected": "{count} од {total} изабрано",
     "downloadSelected": "Преузми {count} песму | Преузми {count} песама",
-    "tracksCount": "{count} песама, {duration}"
+    "tracksCount": "{count} песама, {duration}",
+    "types": {
+      "album": "Album",
+      "ep": "EP",
+      "single": "Single",
+      "compilation": "Compilation"
+    }
   },
   "artistView": {
     "downloadTopTracks": "Преузми најбоље песме",
@@ -901,7 +909,8 @@
     "inQueue": "Већ у реду",
     "alreadyDownloaded": "Већ преузето",
     "tracksCount": "{count} песама, {duration}",
-    "loadingTracks": "Учитавање песама..."
+    "loadingTracks": "Учитавање песама...",
+    "diff": "{existing} already downloaded · {n} new"
   },
   "downloadPanel": {
     "downloads": "Преузимања",
@@ -1010,7 +1019,8 @@
     "maximizeWindow": "Максимизуј прозор",
     "closeWindow": "Затвори прозор",
     "windowControls": "Контроле прозора",
-    "closeNotification": "Затвори обавештење"
+    "closeNotification": "Затвори обавештење",
+    "skipToContent": "Skip to content"
   },
   "sync": {
     "sortBy": "Сортирај по",
@@ -1636,7 +1646,8 @@
     "signUp": "Create account",
     "creating": "Creating…",
     "haveAccount": "I already have an account",
-    "createAccount": "Create account"
+    "createAccount": "Create account",
+    "lockedBodyNoPlan": "This module is not part of your current plan. Ask the administrator to enable it, then check again."
   },
   "onboarding": {
     "steps": {

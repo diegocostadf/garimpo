@@ -103,7 +103,7 @@ const confirmButtonClasses = {
                 </div>
 
                 <div class="flex-1">
-                  <h3 id="dialog-title" class="font-display text-[13px] uppercase tracking-[0.08em] text-foreground">
+                  <h3 id="dialog-title" class="font-display text-[13px] uppercase text-foreground">
                     {{ title }}
                   </h3>
                   <p id="dialog-description" class="mt-2 text-sm text-foreground-muted leading-relaxed">
@@ -117,13 +117,13 @@ const confirmButtonClasses = {
             <div class="px-6 py-4 bg-background-tertiary border-t border-line flex justify-end gap-3">
               <button
                 @click="handleCancel"
-                class="px-4 py-2 font-mono text-[11px] tracking-[0.1em] uppercase border border-line text-foreground-muted hover:text-foreground transition-colors focus:outline-none focus:ring-1 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-background-secondary"
+                class="px-4 py-2 font-mono text-[11px] uppercase border border-line text-foreground-muted hover:text-foreground transition-colors focus:outline-none focus:ring-1 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-background-secondary"
               >
                 {{ cancelText ?? t('common.cancel') }}
               </button>
               <button
                 @click="handleConfirm"
-                class="px-4 py-2 font-mono text-[11px] tracking-[0.1em] uppercase transition-colors focus:outline-none focus:ring-1 focus:ring-offset-2 focus:ring-offset-background-secondary"
+                class="px-4 py-2 font-mono text-[11px] uppercase transition-colors focus:outline-none focus:ring-1 focus:ring-offset-2 focus:ring-offset-background-secondary"
                 :class="confirmButtonClasses[confirmStyle]"
               >
                 {{ confirmText ?? t('common.confirm') }}

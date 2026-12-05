@@ -14,6 +14,7 @@ import AlbumCard from '../components/AlbumCard.vue'
 import TrackCard from '../components/TrackCard.vue'
 import ErrorState from '../components/ErrorState.vue'
 import { qobuzRecordType } from '../utils/qobuzMap'
+import { useSettingsStore } from '../stores/settingsStore'
 import type { Track, Album } from '../types'
 
 const { t } = useI18n()
@@ -22,7 +23,10 @@ type Genre = { id: number; name: string }
 type Source = 'qobuz' | 'deezer'
 
 // Qobuz is the primary service — default there; choice is sticky.
-const source = ref<Source>((localStorage.getItem('genresSource') as Source) || 'qobuz')
+const settingsStore = useSettingsStore()
+// Deezer unless a connected Qobuz account was the last choice.
+const savedSource = (() => { try { return localStorage.getItem('genresSource') as Source | null } catch { return null } })()
+const source = ref<Source>(settingsStore.isQobuzConnected && savedSource === 'qobuz' ? 'qobuz' : 'deezer')
 function setSource(s: Source) {
   if (source.value === s) return
   source.value = s
@@ -233,24 +237,30 @@ onMounted(loadGenres)
     <div class="relative overflow-hidden rounded-card border border-line bg-surface p-8">
       <div class="relative z-10">
         <h1 class="font-display uppercase text-[36px] leading-[1] tracking-[-0.01em] mb-2">{{ t('genres.title') }}</h1>
-        <p class="font-mono text-[11px] tracking-[0.06em] uppercase text-foreground-muted">
+        <p class="text-sm text-foreground-muted">
           {{ source === 'qobuz' ? t('genres.heroQobuz') : t('genres.heroDeezer') }}
         </p>
       </div>
     </div>
 
-    <!-- Source toggle (Qobuz primary) -->
-    <div class="flex gap-2">
+    <!-- Source toggle: Qobuz only when an account is connected -->
+    <div v-if="settingsStore.isQobuzConnected" class="flex gap-2" role="radiogroup">
       <button
-        @click="setSource('qobuz')"
-        class="font-mono text-[10px] tracking-[0.14em] uppercase px-3 py-1.5 border transition-colors"
-        :class="source === 'qobuz' ? 'border-qobuz-500/60 text-qobuz-400 bg-qobuz-500/10' : 'border-line text-foreground-muted hover:text-foreground'"
-      >Qobuz <span class="text-[8px] align-top">HI-RES</span></button>
-      <button
+        type="button"
+        role="radio"
+        :aria-checked="source === 'deezer'"
         @click="setSource('deezer')"
-        class="font-mono text-[10px] tracking-[0.14em] uppercase px-3 py-1.5 border transition-colors"
+        class="h-11 px-4 rounded-full font-mono text-[11px] uppercase border transition-colors"
         :class="source === 'deezer' ? 'border-primary-500/60 text-primary-400 bg-primary-500/10' : 'border-line text-foreground-muted hover:text-foreground'"
       >Deezer</button>
+      <button
+        type="button"
+        role="radio"
+        :aria-checked="source === 'qobuz'"
+        @click="setSource('qobuz')"
+        class="h-11 px-4 rounded-full font-mono text-[11px] uppercase border transition-colors"
+        :class="source === 'qobuz' ? 'border-qobuz-500/60 text-qobuz-600 dark:text-qobuz-400 bg-qobuz-500/10' : 'border-line text-foreground-muted hover:text-foreground'"
+      >Qobuz <span class="ml-1 text-[10px]">Hi-Res</span></button>
     </div>
 
     <!-- ==================== QOBUZ MODE ==================== -->
@@ -261,7 +271,7 @@ onMounted(loadGenres)
           v-for="g in qGenres"
           :key="g.id"
           @click="selectQobuzGenre(g)"
-          class="flex-shrink-0 font-mono text-[10px] tracking-[0.12em] uppercase px-2.5 py-1 border transition-colors whitespace-nowrap"
+          class="flex-shrink-0 font-mono text-[10px] uppercase px-2.5 py-1 border transition-colors whitespace-nowrap"
           :class="qActiveGenre?.id === g.id ? 'border-qobuz-500/60 text-qobuz-400 bg-qobuz-500/10' : 'border-line text-foreground-muted hover:text-foreground'"
         >{{ g.name }}</button>
       </div>
@@ -273,7 +283,7 @@ onMounted(loadGenres)
             v-for="f in QOBUZ_FEEDS"
             :key="f.type"
             @click="selectQobuzFeed(f.type)"
-            class="font-mono text-[10px] tracking-[0.1em] uppercase px-2.5 py-1 border-b-2 transition-colors"
+            class="font-mono text-[10px] uppercase px-2.5 py-1 border-b-2 transition-colors"
             :class="qActiveFeed === f.type ? 'border-qobuz-500 text-qobuz-400' : 'border-transparent text-foreground-muted hover:text-foreground'"
           >{{ t(f.labelKey) }}</button>
         </div>
@@ -289,7 +299,7 @@ onMounted(loadGenres)
       <ErrorState
         v-else-if="hasError"
         :title="t('errors.loadingFailed')"
-        :message="errorMessage || t('errors.tryAgainLater')"
+        :message="t('errors.tryAgainLater')"
         @retry="retry"
       />
 
@@ -306,7 +316,7 @@ onMounted(loadGenres)
         <div v-else-if="qItems.length < qTotal" class="text-center pb-8">
           <button
             @click="loadQobuzPage()"
-            class="font-mono text-[10px] tracking-[0.16em] uppercase px-5 py-2 border border-qobuz-500/50 text-qobuz-400 hover:bg-qobuz-500 hover:text-background-main transition-colors"
+            class="font-mono text-[10px] uppercase px-5 py-2 border border-qobuz-500/50 text-qobuz-400 hover:bg-qobuz-500 hover:text-background-main transition-colors"
           >{{ t('qobuz.more') }} ({{ qItems.length }}/{{ qTotal }})</button>
         </div>
       </template>
@@ -320,7 +330,7 @@ onMounted(loadGenres)
           v-for="g in genres"
           :key="g.id"
           @click="selectGenre(g.id)"
-          class="flex-shrink-0 font-mono text-[10px] tracking-[0.12em] uppercase px-2.5 py-1 border transition-colors whitespace-nowrap"
+          class="flex-shrink-0 font-mono text-[10px] uppercase px-2.5 py-1 border transition-colors whitespace-nowrap"
           :class="activeGenre === g.id ? 'border-primary-500/60 text-primary-400 bg-primary-500/10' : 'border-line text-foreground-muted hover:text-foreground'"
         >{{ g.name }}</button>
       </div>
@@ -341,7 +351,7 @@ onMounted(loadGenres)
       <template v-else>
         <!-- Editorial picks -->
         <section v-if="picks.length > 0">
-          <h2 class="font-display text-[15px] uppercase tracking-[0.06em] mb-4">{{ t('genres.freshPicks') }}</h2>
+          <h2 class="font-display text-[15px] uppercase mb-4">{{ t('genres.freshPicks') }}</h2>
           <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
             <AlbumCard v-for="album in picks" :key="album.id" :album="album" />
           </div>
@@ -350,7 +360,7 @@ onMounted(loadGenres)
         <!-- Genre chart tracks — pages toward Deezer's 100 cap -->
         <section v-if="chartTracks.length > 0">
           <div class="flex items-center gap-3 mb-4">
-            <h2 class="font-display text-[15px] uppercase tracking-[0.06em]">{{ t('genres.topTracks') }}</h2>
+            <h2 class="font-display text-[15px] uppercase">{{ t('genres.topTracks') }}</h2>
             <span v-if="dzChart.tracks.total" class="font-mono text-[10px] text-foreground-muted">{{ chartTracks.length }} / {{ dzChart.tracks.total }}</span>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -362,7 +372,7 @@ onMounted(loadGenres)
           <div v-else-if="dzCanLoadMore('tracks')" class="text-center pt-4">
             <button
               @click="loadDeezerChartPage('tracks')"
-              class="font-mono text-[10px] tracking-[0.16em] uppercase px-5 py-2 border border-primary-500/50 text-primary-400 hover:bg-primary-500 hover:text-white transition-colors"
+              class="font-mono text-[10px] uppercase px-5 py-2 border border-primary-500/50 text-primary-400 hover:bg-primary-500 hover:text-white transition-colors"
             >{{ t('genres.moreTracks') }}</button>
           </div>
         </section>
@@ -370,7 +380,7 @@ onMounted(loadGenres)
         <!-- Genre chart albums — pages toward Deezer's 100 cap -->
         <section v-if="chartAlbums.length > 0">
           <div class="flex items-center gap-3 mb-4">
-            <h2 class="font-display text-[15px] uppercase tracking-[0.06em]">{{ t('genres.topAlbums') }}</h2>
+            <h2 class="font-display text-[15px] uppercase">{{ t('genres.topAlbums') }}</h2>
             <span v-if="dzChart.albums.total" class="font-mono text-[10px] text-foreground-muted">{{ chartAlbums.length }} / {{ dzChart.albums.total }}</span>
           </div>
           <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
@@ -382,7 +392,7 @@ onMounted(loadGenres)
           <div v-else-if="dzCanLoadMore('albums')" class="text-center pt-4 pb-8">
             <button
               @click="loadDeezerChartPage('albums')"
-              class="font-mono text-[10px] tracking-[0.16em] uppercase px-5 py-2 border border-primary-500/50 text-primary-400 hover:bg-primary-500 hover:text-white transition-colors"
+              class="font-mono text-[10px] uppercase px-5 py-2 border border-primary-500/50 text-primary-400 hover:bg-primary-500 hover:text-white transition-colors"
             >{{ t('genres.moreAlbums') }}</button>
           </div>
         </section>

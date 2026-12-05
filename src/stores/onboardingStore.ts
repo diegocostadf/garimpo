@@ -5,9 +5,9 @@ import { useAuthStore } from './authStore'
 import { useSettingsStore } from './settingsStore'
 
 // First-run wizard after the Garimpo sign in: Deezer (required), then Qobuz
-// and Spotify (both can be skipped). The optional steps are shown once per
+// (can be skipped). Spotify needs nothing: its links are read without an account. The optional steps are shown once per
 // Garimpo user on this computer; Deezer is required every time it is missing.
-export type OnboardingStep = 'deezer' | 'qobuz' | 'spotify' | 'done'
+export type OnboardingStep = 'deezer' | 'qobuz' | 'done'
 
 const KEY = 'garimpo-onboarding-done:'
 
@@ -32,7 +32,6 @@ export const useOnboardingStore = defineStore('onboarding', () => {
   const userId = computed(() => account.state.user?.id || '')
   const deezerOk = computed(() => auth.isLoggedIn || (!!settings.settings.arl && !auth.authExpired))
   const qobuzOk = computed(() => settings.isQobuzConnected)
-  const spotifyOk = computed(() => !!settings.settings.spotifyClientId)
 
   watch(userId, (id) => { finished.value = id ? readDone(id) : false }, { immediate: true })
 
@@ -54,8 +53,7 @@ export const useOnboardingStore = defineStore('onboarding', () => {
       // Deezer came back after the wizard was already finished: nothing else to ask.
       if (finished.value) return
       step.value = 'qobuz'
-    } else if (step.value === 'qobuz') step.value = 'spotify'
-    else if (step.value === 'spotify') step.value = 'done'
+    } else if (step.value === 'qobuz') step.value = 'done'
   }
 
   function finish() {
@@ -68,5 +66,5 @@ export const useOnboardingStore = defineStore('onboarding', () => {
     }
   }
 
-  return { appReady, step, visible, finished, deezerOk, qobuzOk, spotifyOk, next, finish }
+  return { appReady, step, visible, finished, deezerOk, qobuzOk, next, finish }
 })

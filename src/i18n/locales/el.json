@@ -204,7 +204,8 @@
     "topArtistsIn": "Κορυφαίοι {count} Καλλιτέχνες σε {country}",
     "topPlaylistsIn": "Κορυφαίες {count} Λίστες σε {country}",
     "noChartData": "Δεν υπάρχουν διαθέσιμα δεδομένα κατάταξης",
-    "worldwide": "Παγκοσμίως"
+    "worldwide": "Παγκοσμίως",
+    "in": "Most played in {country}"
   },
   "favorites": {
     "title": "Αγαπημένα",
@@ -831,7 +832,8 @@
     "removeFromFavorites": "Αφαίρεση από τα αγαπημένα",
     "download": "Λήψη",
     "inQueue": "Ήδη στην ουρά λήψης",
-    "alreadyDownloaded": "Έχει ήδη ληφθεί"
+    "alreadyDownloaded": "Έχει ήδη ληφθεί",
+    "explicit": "Explicit"
   },
   "albumView": {
     "downloadAlbum": "Λήψη άλμπουμ",
@@ -844,7 +846,13 @@
     "tracksCount": "{count} τραγούδια, {duration}",
     "downloading": "Λήψη...",
     "inQueue": "Ήδη στην ουρά",
-    "alreadyDownloaded": "Έχει Ήδη Ληφθεί"
+    "alreadyDownloaded": "Έχει Ήδη Ληφθεί",
+    "types": {
+      "album": "Album",
+      "ep": "EP",
+      "single": "Single",
+      "compilation": "Compilation"
+    }
   },
   "artistView": {
     "downloadTopTracks": "Λήψη κορυφαίων",
@@ -884,7 +892,8 @@
     "downloading": "Λήψη...",
     "inQueue": "Ήδη στην ουρά",
     "alreadyDownloaded": "Έχει Ήδη Ληφθεί",
-    "loadingTracks": "Φόρτωση τραγουδιών..."
+    "loadingTracks": "Φόρτωση τραγουδιών...",
+    "diff": "{existing} already downloaded · {n} new"
   },
   "downloadPanel": {
     "downloads": "Λήψεις",
@@ -1207,7 +1216,8 @@
     "loading": "Φόρτωση",
     "minimizeWindow": "Ελαχιστοποίηση παραθύρου",
     "maximizeWindow": "Μεγιστοποίηση παραθύρου",
-    "closeWindow": "Κλείσιμο παραθύρου"
+    "closeWindow": "Κλείσιμο παραθύρου",
+    "skipToContent": "Skip to content"
   },
   "newReleases": {
     "title": "Νέες Κυκλοφορίες",
@@ -1636,7 +1646,8 @@
     "signUp": "Create account",
     "creating": "Creating…",
     "haveAccount": "I already have an account",
-    "createAccount": "Create account"
+    "createAccount": "Create account",
+    "lockedBodyNoPlan": "This module is not part of your current plan. Ask the administrator to enable it, then check again."
   },
   "onboarding": {
     "steps": {

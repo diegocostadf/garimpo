@@ -204,7 +204,8 @@
     "topArtistsIn": "{count} Artis Teratas di {country}",
     "topPlaylistsIn": "{count} Playlist Teratas di {country}",
     "noChartData": "Data tangga lagu tidak tersedia",
-    "worldwide": "Seluruh Dunia"
+    "worldwide": "Seluruh Dunia",
+    "in": "Most played in {country}"
   },
   "favorites": {
     "title": "Favorit",
@@ -1126,7 +1127,8 @@
     "loading": "Memuat",
     "minimizeWindow": "Kecilkan jendela",
     "maximizeWindow": "Perbesar jendela",
-    "closeWindow": "Tutup jendela"
+    "closeWindow": "Tutup jendela",
+    "skipToContent": "Skip to content"
   },
   "artistView": {
     "sortNewest": "Terbaru Dulu",
@@ -1197,7 +1199,8 @@
     "removeFromFavorites": "Hapus dari favorit",
     "download": "Unduh",
     "inQueue": "Sudah ada di antrean unduhan",
-    "alreadyDownloaded": "Sudah diunduh"
+    "alreadyDownloaded": "Sudah diunduh",
+    "explicit": "Explicit"
   },
   "albumView": {
     "downloadAlbum": "Unduh Album",
@@ -1210,7 +1213,13 @@
     "selectAll": "Pilih Semua",
     "selected": "{count} dari {total} dipilih",
     "downloadSelected": "Unduh {count} Lagu | Unduh {count} Lagu",
-    "tracksCount": "{count} lagu, {duration}"
+    "tracksCount": "{count} lagu, {duration}",
+    "types": {
+      "album": "Album",
+      "ep": "EP",
+      "single": "Single",
+      "compilation": "Compilation"
+    }
   },
   "playlistView": {
     "downloadPlaylist": "Unduh Playlist",
@@ -1218,7 +1227,8 @@
     "inQueue": "Sudah ada di antrean",
     "alreadyDownloaded": "Sudah Diunduh",
     "tracksCount": "{count} lagu, {duration}",
-    "loadingTracks": "Memuat lagu..."
+    "loadingTracks": "Memuat lagu...",
+    "diff": "{existing} already downloaded · {n} new"
   },
   "downloadPanel": {
     "downloads": "Unduhan",
@@ -1636,7 +1646,8 @@
     "signUp": "Create account",
     "creating": "Creating…",
     "haveAccount": "I already have an account",
-    "createAccount": "Create account"
+    "createAccount": "Create account",
+    "lockedBodyNoPlan": "This module is not part of your current plan. Ask the administrator to enable it, then check again."
   },
   "onboarding": {
     "steps": {

@@ -204,7 +204,8 @@
     "topArtistsIn": "أفضل {count} فنان في {country}",
     "topPlaylistsIn": "أفضل {count} قائمة تشغيل في {country}",
     "noChartData": "لا توجد بيانات ترتيب متاحة",
-    "worldwide": "عالمياً"
+    "worldwide": "عالمياً",
+    "in": "Most played in {country}"
   },
   "favorites": {
     "title": "المفضلة",
@@ -831,7 +832,8 @@
     "removeFromFavorites": "إزالة من المفضلة",
     "download": "تحميل",
     "inQueue": "موجود بالفعل في قائمة انتظار التنزيل",
-    "alreadyDownloaded": "تم تنزيله بالفعل"
+    "alreadyDownloaded": "تم تنزيله بالفعل",
+    "explicit": "Explicit"
   },
   "albumView": {
     "downloadAlbum": "تحميل الألبوم",
@@ -844,7 +846,13 @@
     "tracksCount": "{count} أغنية، {duration}",
     "downloading": "جارٍ التنزيل...",
     "inQueue": "موجود بالفعل في قائمة الانتظار",
-    "alreadyDownloaded": "تم تنزيله بالفعل"
+    "alreadyDownloaded": "تم تنزيله بالفعل",
+    "types": {
+      "album": "Album",
+      "ep": "EP",
+      "single": "Single",
+      "compilation": "Compilation"
+    }
   },
   "artistView": {
     "downloadTopTracks": "تحميل أفضل الأغاني",
@@ -884,7 +892,8 @@
     "downloading": "جارٍ التنزيل...",
     "inQueue": "موجود بالفعل في قائمة الانتظار",
     "alreadyDownloaded": "تم تنزيله بالفعل",
-    "loadingTracks": "جارٍ تحميل المقاطع..."
+    "loadingTracks": "جارٍ تحميل المقاطع...",
+    "diff": "{existing} already downloaded · {n} new"
   },
   "downloadPanel": {
     "downloads": "التنزيلات",
@@ -1207,7 +1216,8 @@
     "loading": "جارٍ التحميل",
     "minimizeWindow": "تصغير النافذة",
     "maximizeWindow": "تكبير النافذة",
-    "closeWindow": "إغلاق النافذة"
+    "closeWindow": "إغلاق النافذة",
+    "skipToContent": "Skip to content"
   },
   "newReleases": {
     "title": "إصدارات جديدة",
@@ -1636,7 +1646,8 @@
     "signUp": "Create account",
     "creating": "Creating…",
     "haveAccount": "I already have an account",
-    "createAccount": "Create account"
+    "createAccount": "Create account",
+    "lockedBodyNoPlan": "This module is not part of your current plan. Ask the administrator to enable it, then check again."
   },
   "onboarding": {
     "steps": {

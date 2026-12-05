@@ -478,13 +478,13 @@ function copyAllErrorDetails() {
 <template>
   <div class="space-y-6">
     <div class="flex items-center justify-between">
-      <h1 class="font-display uppercase text-[22px] tracking-[0.02em]">{{ t('downloads.title') }}</h1>
+      <h1 class="font-display uppercase text-[22px]">{{ t('downloads.title') }}</h1>
       <div class="flex gap-2">
         <!-- Pause/Resume Button -->
         <button
           v-if="downloadStore.activeDownloads.length > 0"
           @click="downloadStore.isPaused ? downloadStore.resumeQueue() : downloadStore.pauseQueue()"
-          class="flex items-center gap-2 px-3 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] border transition-colors"
+          class="flex items-center gap-2 px-3 py-1.5 font-mono text-[10.5px] uppercase border transition-colors"
           :class="downloadStore.isPaused ? 'btn-primary border-primary-500' : 'text-primary-400 border-primary-500/40 hover:border-primary-500/40 hover:text-primary-400'"
         >
           <!-- Pause Icon -->
@@ -501,14 +501,14 @@ function copyAllErrorDetails() {
         <button
           v-if="downloadStore.completedDownloads.length > 0"
           @click="confirmClearCompleted"
-          class="px-3 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors"
+          class="px-3 py-1.5 font-mono text-[10.5px] uppercase border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors"
         >
           {{ t('downloads.clearCompleted') }}
         </button>
         <button
           v-if="downloadStore.downloads.length > 0"
           @click="confirmClearAll"
-          class="px-3 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] border border-primary-500/40 text-primary-400 hover:border-primary-500 hover:text-primary-400 transition-colors"
+          class="px-3 py-1.5 font-mono text-[10.5px] uppercase border border-primary-500/40 text-primary-400 hover:border-primary-500 hover:text-primary-400 transition-colors"
         >
           {{ t('downloads.clearAll') }}
         </button>
@@ -535,33 +535,10 @@ function copyAllErrorDetails() {
       </button>
     </div>
 
-    <!-- Stats - hidden in slim mode -->
-    <div v-if="!isSlim" class="grid grid-cols-3 gap-4">
-      <div class="card">
-        <p class="font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted">{{ t('downloads.active') }}</p>
-        <div class="flex items-baseline gap-2">
-          <p class="font-display text-[26px] text-primary-400">{{ downloadStore.activeDownloads.length }}</p>
-          <span v-if="downloadStore.totalDownloadSpeed > 0" class="font-mono text-[11px] text-primary-300 flex items-center gap-1">
-            <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
-            </svg>
-            {{ formatSpeed(downloadStore.totalDownloadSpeed) }}
-          </span>
-        </div>
-      </div>
-      <div class="card">
-        <p class="font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted">{{ t('downloads.completed') }}</p>
-        <p class="font-display text-[26px] text-foreground">{{ downloadStore.completedDownloads.length }}</p>
-      </div>
-      <div class="card">
-        <p class="font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted">{{ t('downloads.failed') }}</p>
-        <p class="font-display text-[26px] text-primary-400">{{ downloadStore.failedDownloads.length }}</p>
-      </div>
-    </div>
     <!-- Download Statistics (below session counters) -->
-    <div v-if="downloadStats && !isSlim" class="mt-4">
+    <div v-if="downloadStats && showStats && !isSlim">
       <div class="flex items-center gap-2 text-foreground-muted mb-3">
-        <span class="font-mono text-[10px] tracking-[0.2em] uppercase">{{ t('downloads.statistics') }}</span>
+        <span class="font-mono text-[10px] uppercase">{{ t('downloads.statistics') }}</span>
       </div>
 
       <div v-if="showStats" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
@@ -585,7 +562,7 @@ function copyAllErrorDetails() {
 
       <div v-if="showStats && downloadStats.topArtists.length > 0" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
         <div class="card p-4">
-          <h4 class="font-mono text-[9.5px] text-foreground-muted mb-3 uppercase tracking-[0.2em]">{{ t('downloads.topArtists') }}</h4>
+          <h4 class="font-mono text-[10px] text-foreground-muted mb-3 uppercase">{{ t('downloads.topArtists') }}</h4>
           <div class="space-y-2">
             <div v-for="([artist, count], i) in downloadStats.topArtists" :key="artist" class="flex items-center justify-between">
               <span class="text-sm truncate">
@@ -597,7 +574,7 @@ function copyAllErrorDetails() {
           </div>
         </div>
         <div class="card p-4">
-          <h4 class="font-mono text-[9.5px] text-foreground-muted mb-3 uppercase tracking-[0.2em]">{{ t('downloads.formats') }}</h4>
+          <h4 class="font-mono text-[10px] text-foreground-muted mb-3 uppercase">{{ t('downloads.formats') }}</h4>
           <div class="space-y-2">
             <div v-for="([format, count]) in downloadStats.formats" :key="format" class="flex items-center justify-between">
               <span class="text-sm">{{ format }}</span>
@@ -607,31 +584,6 @@ function copyAllErrorDetails() {
         </div>
       </div>
     </div>
-    <!-- Compact stats bar in slim mode -->
-    <div v-else class="flex items-center gap-4 text-sm">
-      <span v-if="downloadStore.isPaused" class="text-primary-400 font-medium flex items-center gap-1">
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        {{ t('downloads.status.paused') }}
-      </span>
-      <span class="text-foreground-muted">
-        <span class="text-primary-400 font-medium">{{ downloadStore.activeDownloads.length }}</span> {{ t('downloads.activeLabel') }}
-      </span>
-      <span v-if="downloadStore.totalDownloadSpeed > 0" class="text-primary-300 flex items-center gap-1">
-        <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
-        </svg>
-        {{ formatSpeed(downloadStore.totalDownloadSpeed) }}
-      </span>
-      <span class="text-foreground-muted">
-        <span class="text-foreground font-medium">{{ downloadStore.completedDownloads.length }}</span> {{ t('downloads.doneLabel') }}
-      </span>
-      <span v-if="downloadStore.failedDownloads.length > 0" class="text-foreground-muted">
-        <span class="text-primary-400 font-medium">{{ downloadStore.failedDownloads.length }}</span> {{ t('downloads.failedLabel') }}
-      </span>
-    </div>
-
     <!-- Download List -->
     <div v-if="downloadStore.downloads.length > 0" :class="isSlim ? 'space-y-1' : 'space-y-2'">
       <div
@@ -691,7 +643,7 @@ function copyAllErrorDetails() {
             <!-- Type badge for album/playlist -->
             <span
               v-if="(item.type === 'album' || item.type === 'playlist') && !isSlim"
-              class="absolute -bottom-1 -right-1 px-1 py-0.5 font-mono text-[9px] tracking-[0.08em] uppercase bg-primary-500 text-white"
+              class="absolute -bottom-1 -right-1 px-1 py-0.5 font-mono text-[10px] uppercase bg-primary-500 text-white"
             >
               {{ (item.type === 'playlist' || item.album?.qobuzType === 'playlist') ? t('common.playlist') : t('common.album') }}
             </span>
@@ -712,17 +664,17 @@ function copyAllErrorDetails() {
               <span
                 v-if="item.source === 'deezer' || item.sources?.includes('deezer')"
                 v-tooltip="'Deezer'"
-                class="flex-shrink-0 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-[0.08em] border border-deezer-500/50 text-deezer-400 bg-deezer-500/10"
+                class="flex-shrink-0 px-1.5 py-0.5 font-mono text-[10px] font-bold border border-deezer-500/50 text-deezer-400 bg-deezer-500/10"
               >D</span>
               <span
                 v-if="item.source === 'qobuz' || item.sources?.includes('qobuz')"
                 v-tooltip="'Qobuz'"
-                class="flex-shrink-0 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-[0.08em] border border-qobuz-500/50 text-qobuz-400 bg-qobuz-500/10"
+                class="flex-shrink-0 px-1.5 py-0.5 font-mono text-[10px] font-bold border border-qobuz-500/50 text-qobuz-400 bg-qobuz-500/10"
               >Q</span>
               <!-- Quality tag - shows actual downloaded format (not just requested) -->
               <span
                 v-if="showQualityTag && getDisplayFormat(item)"
-                class="flex-shrink-0 px-1.5 py-0.5 font-mono text-[10px] tracking-[0.08em] uppercase border"
+                class="flex-shrink-0 px-1.5 py-0.5 font-mono text-[10px] uppercase border"
                 :class="getQualityColor(getDisplayFormat(item))"
               >
                 {{ getQualityLabel(getDisplayFormat(item)) }}
@@ -732,7 +684,7 @@ function copyAllErrorDetails() {
               <span
                 v-if="item.skippedAsDuplicate"
                 v-tooltip="t('downloads.inLibraryTip')"
-                class="flex-shrink-0 px-1.5 py-0.5 font-mono text-[10px] tracking-[0.08em] uppercase border bg-hover text-foreground border-line-strong cursor-help"
+                class="flex-shrink-0 px-1.5 py-0.5 font-mono text-[10px] uppercase border bg-hover text-foreground border-line-strong cursor-help"
               >
                 {{ t('downloads.inLibrary') }}
               </span>
@@ -740,7 +692,7 @@ function copyAllErrorDetails() {
               <span
                 v-if="isDowngraded(item)"
                 v-tooltip="t('downloads.downgradedTip', { requested: getQualityLabel(item.quality), actual: getQualityLabel(item.actualFormat) })"
-                class="flex-shrink-0 px-1.5 py-0.5 font-mono text-[10px] tracking-[0.08em] uppercase border bg-primary-500/10 text-primary-400 border-primary-500/40 cursor-help"
+                class="flex-shrink-0 px-1.5 py-0.5 font-mono text-[10px] uppercase border bg-primary-500/10 text-primary-400 border-primary-500/40 cursor-help"
               >
                 {{ t('downloads.downgraded') }}
               </span>
@@ -749,7 +701,7 @@ function copyAllErrorDetails() {
               <button
                 v-if="item.substituted"
                 v-tooltip="item.substitutedTracks?.length ? t('downloads.substitutedListTip') : t('downloads.substitutedTip')"
-                class="min-w-0 max-w-full px-1.5 py-0.5 font-mono text-[10px] tracking-[0.08em] uppercase border bg-hover text-foreground-muted border-line-strong flex items-center gap-1"
+                class="min-w-0 max-w-full px-1.5 py-0.5 font-mono text-[10px] uppercase border bg-hover text-foreground-muted border-line-strong flex items-center gap-1"
                 :class="item.substitutedTracks?.length ? 'hover:bg-hover cursor-pointer' : 'cursor-help'"
                 @click.stop="showSubstituted(item)"
               >
@@ -761,7 +713,7 @@ function copyAllErrorDetails() {
               <!-- Type badge in slim mode (inline) -->
               <span
                 v-if="isSlim && (item.type === 'album' || item.type === 'playlist')"
-                class="flex-shrink-0 px-1.5 py-0.5 font-mono text-[10px] tracking-[0.08em] uppercase border bg-background-main/60 text-foreground-muted border-line"
+                class="flex-shrink-0 px-1.5 py-0.5 font-mono text-[10px] uppercase border bg-background-main/60 text-foreground-muted border-line"
               >
                 {{ (item.type === 'playlist' || item.album?.qobuzType === 'playlist') ? t('common.playlist') : t('common.album') }}
               </span>
@@ -797,12 +749,12 @@ function copyAllErrorDetails() {
                 />
               </div>
               <!-- Bytes downloaded info -->
-              <div v-if="item.bytesDownloaded && item.totalBytes && !isSlim" class="font-mono text-[9.5px] text-foreground-muted">
+              <div v-if="item.bytesDownloaded && item.totalBytes && !isSlim" class="font-mono text-[10px] text-foreground-muted">
                 {{ formatBytes(item.bytesDownloaded) }} / {{ formatBytes(item.totalBytes) }}
               </div>
             </div>
             <div v-else>
-              <p :class="[getStatusColor(item.status)]" class="font-mono text-[10.5px] tracking-[0.1em] uppercase">
+              <p :class="[getStatusColor(item.status)]" class="font-mono text-[10.5px] uppercase">
                 {{ getStatusText(item.status, item.refresh) }}
                 <span v-if="(item.status === 'completed' || item.status === 'error') && (item.totalTracks || item.originalTotalTracks)" class="text-foreground-muted">
                   ({{ (item.previouslyCompletedTracks || 0) + (item.completedTracks || 0) }}/{{ item.originalTotalTracks || item.totalTracks }})
@@ -935,7 +887,7 @@ function copyAllErrorDetails() {
           v-if="item.failedTracks && item.failedTracks.length > 0 && expandedItems.has(item.id)"
           class="mt-4 pt-4 border-t border-line"
         >
-          <p class="font-mono text-[9.5px] tracking-[0.2em] uppercase text-primary-400 mb-2">
+          <p class="font-mono text-[10px] uppercase text-primary-400 mb-2">
             {{ t('downloads.failedTracks') }} ({{ item.failedTracks.length }})
           </p>
           <div class="space-y-1 max-h-48 overflow-y-auto">
@@ -966,7 +918,7 @@ function copyAllErrorDetails() {
           v-if="(item.type === 'album' || item.type === 'playlist') && item.tracks && item.tracks.length > 0 && expandedTrackLists.has(item.id)"
           class="mt-4 pt-4 border-t border-line"
         >
-          <p class="font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-2">
+          <p class="font-mono text-[10px] uppercase text-foreground-muted mb-2">
             {{ t('downloads.tracksCount', { count: item.tracks.length }) }}
           </p>
           <div class="space-y-1 max-h-64 overflow-y-auto">
@@ -977,16 +929,16 @@ function copyAllErrorDetails() {
             >
               <span
                 v-if="tr.source === 'qobuz'"
-                class="flex-shrink-0 px-1 py-px font-mono text-[9px] font-bold tracking-[0.08em] border border-qobuz-500/50 text-qobuz-400 bg-qobuz-500/10"
+                class="flex-shrink-0 px-1 py-px font-mono text-[10px] font-bold border border-qobuz-500/50 text-qobuz-400 bg-qobuz-500/10"
               >Q</span>
               <span
                 v-else-if="tr.source === 'deezer'"
-                class="flex-shrink-0 px-1 py-px font-mono text-[9px] font-bold tracking-[0.08em] border border-deezer-500/50 text-deezer-400 bg-deezer-500/10"
+                class="flex-shrink-0 px-1 py-px font-mono text-[10px] font-bold border border-deezer-500/50 text-deezer-400 bg-deezer-500/10"
               >D</span>
               <span class="truncate">{{ tr.title }}</span>
               <span v-if="tr.artist" class="text-foreground-muted truncate">- {{ tr.artist }}</span>
               <span
-                class="ml-auto flex-shrink-0 font-mono text-[9px] tracking-[0.08em] uppercase"
+                class="ml-auto flex-shrink-0 font-mono text-[10px] uppercase"
                 :class="tr.status === 'completed' ? 'text-foreground'
                   : tr.status === 'error' ? 'text-primary-400'
                   : (tr.status === 'downloading' || tr.status === 'decrypting' || tr.status === 'tagging') ? 'text-foreground'
@@ -1012,26 +964,26 @@ function copyAllErrorDetails() {
       @click.self="cancelDelete"
     >
       <div class="bg-background-secondary border border-line p-6 max-w-md w-full mx-4 shadow-2xl">
-        <h3 class="font-display text-[15px] uppercase tracking-[0.06em] mb-2">{{ t('downloads.remove') }}</h3>
+        <h3 class="font-display text-[15px] uppercase mb-2">{{ t('downloads.remove') }}</h3>
         <p class="text-foreground-muted mb-4">
           {{ t('downloads.deleteFiles') }} "{{ deleteConfirm.title }}"?
         </p>
         <div class="flex flex-col gap-2">
           <button
             @click="executeDelete(true)"
-            class="btn bg-primary-500 hover:bg-primary-600 text-white w-full font-mono text-[11px] tracking-[0.1em] uppercase"
+            class="btn bg-primary-500 hover:bg-primary-600 text-white w-full font-mono text-[11px] uppercase"
           >
             {{ t('downloads.deleteFiles') }}
           </button>
           <button
             @click="executeDelete(false)"
-            class="btn btn-secondary w-full font-mono text-[11px] tracking-[0.1em] uppercase"
+            class="btn btn-secondary w-full font-mono text-[11px] uppercase"
           >
             {{ t('downloads.remove') }}
           </button>
           <button
             @click="cancelDelete"
-            class="btn btn-ghost w-full font-mono text-[11px] tracking-[0.1em] uppercase"
+            class="btn btn-ghost w-full font-mono text-[11px] uppercase"
           >
             {{ t('downloads.cancel') }}
           </button>
@@ -1054,7 +1006,7 @@ function copyAllErrorDetails() {
               </svg>
             </div>
             <div>
-              <h3 class="font-display text-[15px] uppercase tracking-[0.06em]">{{ t('downloads.errorDetails') }}</h3>
+              <h3 class="font-display text-[15px] uppercase">{{ t('downloads.errorDetails') }}</h3>
               <p class="text-sm text-foreground-muted">{{ t('downloads.downloadFailed') }}</p>
             </div>
           </div>
@@ -1097,10 +1049,10 @@ function copyAllErrorDetails() {
 
         <!-- Error Code Badge -->
         <div v-if="errorDetails.errorCode || errorDetails.httpStatus" class="flex items-center gap-2 mb-4">
-          <span v-if="errorDetails.errorCode" class="px-2 py-1 font-mono text-[10px] tracking-[0.08em] uppercase border bg-primary-500/10 text-primary-400 border-primary-500/30">
+          <span v-if="errorDetails.errorCode" class="px-2 py-1 font-mono text-[10px] uppercase border bg-primary-500/10 text-primary-400 border-primary-500/30">
             {{ errorDetails.errorCode }}
           </span>
-          <span v-if="errorDetails.httpStatus" class="px-2 py-1 font-mono text-[10px] tracking-[0.08em] uppercase border bg-primary-500/10 text-primary-400 border-primary-500/40">
+          <span v-if="errorDetails.httpStatus" class="px-2 py-1 font-mono text-[10px] uppercase border bg-primary-500/10 text-primary-400 border-primary-500/40">
             HTTP {{ errorDetails.httpStatus }}
           </span>
           <span v-if="errorDetails.timestamp" class="text-xs text-foreground-muted ml-auto">
@@ -1162,7 +1114,7 @@ function copyAllErrorDetails() {
         <div class="flex gap-3">
           <button
             @click="copyAllErrorDetails"
-            class="btn btn-secondary flex-1 flex items-center justify-center gap-2 font-mono text-[11px] tracking-[0.1em] uppercase"
+            class="btn btn-secondary flex-1 flex items-center justify-center gap-2 font-mono text-[11px] uppercase"
           >
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
@@ -1171,7 +1123,7 @@ function copyAllErrorDetails() {
           </button>
           <button
             @click="closeErrorDetails"
-            class="btn btn-primary flex-1 font-mono text-[11px] tracking-[0.1em] uppercase"
+            class="btn btn-primary flex-1 font-mono text-[11px] uppercase"
           >
             {{ t('common.close') }}
           </button>
@@ -1251,11 +1203,11 @@ function copyAllErrorDetails() {
               {{ entry.title }}
               <span
                 v-if="entry.source === 'qobuz'"
-                class="ml-1 px-1 py-px font-mono text-[9px] font-bold tracking-[0.08em] border border-qobuz-500/50 text-qobuz-400 bg-qobuz-500/10 align-middle"
+                class="ml-1 px-1 py-px font-mono text-[10px] font-bold border border-qobuz-500/50 text-qobuz-400 bg-qobuz-500/10 align-middle"
               >Q</span>
               <span
                 v-else-if="entry.source === 'deezer'"
-                class="ml-1 px-1 py-px font-mono text-[9px] font-bold tracking-[0.08em] border border-deezer-500/50 text-deezer-400 bg-deezer-500/10 align-middle"
+                class="ml-1 px-1 py-px font-mono text-[10px] font-bold border border-deezer-500/50 text-deezer-400 bg-deezer-500/10 align-middle"
               >D</span>
             </p>
             <p class="text-xs text-foreground-muted truncate">
@@ -1265,24 +1217,24 @@ function copyAllErrorDetails() {
               <span
                 v-if="entry.skippedAsDuplicate"
                 v-tooltip="t('downloads.inLibraryTip')"
-                class="ml-1.5 px-1.5 py-0.5 font-mono text-[10px] tracking-[0.08em] uppercase border bg-hover text-foreground border-line-strong cursor-help"
+                class="ml-1.5 px-1.5 py-0.5 font-mono text-[10px] uppercase border bg-hover text-foreground border-line-strong cursor-help"
               >{{ t('downloads.inLibrary') }}</span>
               <span
                 v-if="isDowngraded(entry)"
                 v-tooltip="t('downloads.downgradedTip', { requested: getQualityLabel(entry.quality), actual: getQualityLabel(entry.actualFormat) })"
-                class="ml-1.5 px-1.5 py-0.5 font-mono text-[10px] tracking-[0.08em] uppercase border bg-primary-500/10 text-primary-400 border-primary-500/40 cursor-help"
+                class="ml-1.5 px-1.5 py-0.5 font-mono text-[10px] uppercase border bg-primary-500/10 text-primary-400 border-primary-500/40 cursor-help"
               >{{ t('downloads.downgraded') }}</span>
               <button
                 v-if="entry.substituted"
                 v-tooltip="entry.substitutedTracks?.length ? t('downloads.substitutedListTip') : t('downloads.substitutedTip')"
-                class="ml-1.5 px-1.5 py-0.5 font-mono text-[10px] tracking-[0.08em] uppercase border bg-hover text-foreground-muted border-line-strong"
+                class="ml-1.5 px-1.5 py-0.5 font-mono text-[10px] uppercase border bg-hover text-foreground-muted border-line-strong"
                 :class="entry.substitutedTracks?.length ? 'hover:bg-hover cursor-pointer' : 'cursor-help'"
                 @click.stop="showSubstituted(entry)"
               >{{ t('downloads.substituted') }}<span v-if="entry.substitutedTracks?.length" class="font-mono ml-1">{{ entry.substitutedTracks.length }}</span></button>
             </p>
           </div>
           <!-- Type badge -->
-          <span class="px-1.5 py-0.5 font-mono text-[10px] tracking-[0.08em] uppercase border bg-background-main/60 text-foreground-muted border-line flex-shrink-0">
+          <span class="px-1.5 py-0.5 font-mono text-[10px] uppercase border bg-background-main/60 text-foreground-muted border-line flex-shrink-0">
             {{ entry.type }}
           </span>
           <!-- Timestamp -->
@@ -1302,7 +1254,7 @@ function copyAllErrorDetails() {
       <div class="bg-background-secondary border border-line w-full max-w-lg max-h-[70vh] flex flex-col shadow-[0_20px_60px_rgba(0,0,0,0.5)]" @click.stop>
         <div class="flex items-center justify-between px-4 py-3 border-b border-line">
           <div class="min-w-0">
-            <h3 class="font-display text-[13px] uppercase tracking-[0.08em] text-foreground">{{ t('downloads.substitutedListTitle') }}</h3>
+            <h3 class="font-display text-[13px] uppercase text-foreground">{{ t('downloads.substitutedListTitle') }}</h3>
             <p class="text-[12px] text-foreground-muted truncate">{{ substitutedModal.title }}</p>
           </div>
           <button
@@ -1326,7 +1278,7 @@ function copyAllErrorDetails() {
               <span class="text-foreground font-medium">{{ tr.artist ? `${tr.artist} - ${tr.title}` : tr.title }}</span>
               <span
                 v-if="tr.sameRecording !== undefined"
-                class="ml-2 px-1.5 py-0.5 text-[9.5px] tracking-[0.06em] border"
+                class="ml-2 px-1.5 py-0.5 text-[10px] border"
                 :class="tr.sameRecording ? 'border-line-strong text-foreground' : 'border-primary-500/40 text-primary-400'"
               >{{ tr.sameRecording ? t('downloads.substitutedSameRecording') : t('downloads.substitutedDifferentRecording') }}</span>
             </div>

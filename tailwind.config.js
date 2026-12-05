@@ -7,6 +7,8 @@ export default {
   darkMode: 'class',
   theme: {
     extend: {
+      // short: windows under 820px tall (the 700px minimum), so the menu fits without scrolling.
+      screens: { short: { raw: '(max-height: 820px)' } },
       colors: {
         primary: {
           50: 'rgb(var(--primary-50) / <alpha-value>)',

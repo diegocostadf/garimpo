@@ -9,9 +9,9 @@ import { useWizardStore } from '../stores/wizardStore'
 import { qualityLabel as labelOf } from '../composables/useQuality'
 import BrandMark from './BrandMark.vue'
 
-// First-run wizard, right after the Garimpo sign in: Deezer (required),
-// Qobuz and Spotify (optional), then the app opens. Each service connects
-// through its existing assistant or login window.
+// First-run wizard, right after the Garimpo sign in: Deezer (required) and
+// Qobuz (optional), then the app opens. Each service connects through its
+// existing assistant or login window.
 const { t } = useI18n()
 const onboarding = useOnboardingStore()
 const account = useAccountStore()
@@ -23,12 +23,11 @@ const qobuzBusy = ref(false)
 const qobuzError = ref('')
 
 const steps = computed(() => [
-  { id: 'garimpo', n: '01', label: t('onboarding.steps.garimpo'), tag: account.state.user?.email || '', ok: true },
-  { id: 'deezer', n: '02', label: t('onboarding.steps.deezer'), tag: t('onboarding.required'), ok: onboarding.deezerOk },
-  { id: 'qobuz', n: '03', label: t('onboarding.steps.qobuz'), tag: t('onboarding.optional'), ok: onboarding.qobuzOk },
-  { id: 'spotify', n: '04', label: t('onboarding.steps.spotify'), tag: t('onboarding.optional'), ok: onboarding.spotifyOk }
+  { id: 'garimpo', n: '', label: t('onboarding.steps.garimpo'), tag: account.state.user?.email || '', ok: true },
+  { id: 'deezer', n: '1', label: t('onboarding.steps.deezer'), tag: t('onboarding.required'), ok: onboarding.deezerOk },
+  { id: 'qobuz', n: '2', label: t('onboarding.steps.qobuz'), tag: t('onboarding.optional'), ok: onboarding.qobuzOk }
 ])
-const order: OnboardingStep[] = ['deezer', 'qobuz', 'spotify', 'done']
+const order: OnboardingStep[] = ['deezer', 'qobuz', 'done']
 const current = computed(() => order.indexOf(onboarding.step) + 1)
 
 const deezerPlan = computed(() => auth.user?.subscription?.type || t('sidebar.free'))
@@ -55,7 +54,7 @@ async function connectQobuz() {
           <BrandMark class="w-9 h-9" />
           <span class="font-display text-[22px] leading-none">{{ t('sidebar.appName') }}</span>
         </div>
-        <ol class="flex flex-col gap-2" :aria-label="t('wizard.stepOf', { n: current, total: 4 })">
+        <ol class="flex flex-col gap-2" :aria-label="t('wizard.stepOf', { n: Math.min(current, 2), total: 2 })">
           <li
             v-for="s in steps"
             :key="s.id"
@@ -83,7 +82,7 @@ async function connectQobuz() {
     <!-- step content -->
     <section class="flex-1 flex items-center justify-center p-10 overflow-y-auto">
       <div class="w-full max-w-[520px] flex flex-col gap-6">
-        <span class="font-mono text-[11px] uppercase text-foreground-muted">{{ t('onboarding.progress', { n: Math.min(current, 3), total: 3 }) }}</span>
+        <span class="font-mono text-[11px] uppercase text-foreground-muted">{{ t('onboarding.progress', { n: Math.min(current, 2), total: 2 }) }}</span>
 
         <!-- Deezer (required) -->
         <template v-if="onboarding.step === 'deezer'">
@@ -119,20 +118,6 @@ async function connectQobuz() {
           <p v-if="qobuzError" role="alert" class="text-sm text-primary-400 bg-primary-500/10 rounded-xl px-4 py-3">{{ qobuzError }}</p>
           <template v-if="!onboarding.qobuzOk">
             <button type="button" data-testid="onboarding-qobuz" :disabled="qobuzBusy" @click="connectQobuz" class="h-14 flex items-center justify-center rounded-full bg-primary-500 text-white font-mono text-[11px] uppercase hover:bg-primary-600 disabled:opacity-50">{{ qobuzBusy ? t('onboarding.qobuz.waiting') : t('onboarding.qobuz.connect') }}</button>
-            <button type="button" data-testid="onboarding-skip" @click="onboarding.next()" class="h-12 flex items-center justify-center rounded-full border border-line-strong font-mono text-[11px] uppercase hover:bg-hover">{{ t('onboarding.skip') }}</button>
-          </template>
-          <button v-else type="button" data-testid="onboarding-next" @click="onboarding.next()" class="h-14 flex items-center justify-center rounded-full bg-primary-500 text-white font-mono text-[11px] uppercase hover:bg-primary-600">{{ t('onboarding.continue') }}</button>
-        </template>
-
-        <!-- Spotify (optional) -->
-        <template v-else-if="onboarding.step === 'spotify'">
-          <span class="w-14 h-14 rounded-2xl bg-foreground text-background-main flex items-center justify-center text-[22px] font-bold" aria-hidden="true">S</span>
-          <div class="flex flex-col gap-2">
-            <h1 class="text-[32px] font-semibold tracking-tight">{{ onboarding.spotifyOk ? t('onboarding.spotify.doneTitle') : t('onboarding.spotify.title') }}</h1>
-            <p class="text-base leading-relaxed text-foreground-muted">{{ onboarding.spotifyOk ? t('onboarding.spotify.doneBody') : t('onboarding.spotify.body') }}</p>
-          </div>
-          <template v-if="!onboarding.spotifyOk">
-            <button type="button" data-testid="onboarding-spotify" @click="wizard.openSpotify()" class="h-14 flex items-center justify-center rounded-full bg-primary-500 text-white font-mono text-[11px] uppercase hover:bg-primary-600">{{ t('onboarding.spotify.connect') }}</button>
             <button type="button" data-testid="onboarding-skip" @click="onboarding.next()" class="h-12 flex items-center justify-center rounded-full border border-line-strong font-mono text-[11px] uppercase hover:bg-hover">{{ t('onboarding.skip') }}</button>
           </template>
           <button v-else type="button" data-testid="onboarding-next" @click="onboarding.next()" class="h-14 flex items-center justify-center rounded-full bg-primary-500 text-white font-mono text-[11px] uppercase hover:bg-primary-600">{{ t('onboarding.continue') }}</button>

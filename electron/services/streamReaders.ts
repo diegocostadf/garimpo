@@ -74,6 +74,7 @@ export function parseSpotifyEmbed(html: string, kind: LinkKind): SourcePlaylist 
   const tracks: SourceTrack[] = list
     .filter(t => t && typeof (t.title ?? t.name) === 'string')
     .map(t => ({
+      ...(typeof t.uri === 'string' && /^spotify:track:/.test(t.uri) ? { sourceId: t.uri.split(':')[2] } : {}),
       title: String(t.title ?? t.name),
       artist: Array.isArray(t.artists) ? String(t.artists[0]?.name || '') : splitArtists(t.subtitle),
       album: kind === 'album' ? name : undefined,

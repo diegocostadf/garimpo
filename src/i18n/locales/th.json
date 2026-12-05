@@ -221,7 +221,8 @@
     "topArtistsIn": "ศิลปิน {count} อันดับแรกใน{country}",
     "topPlaylistsIn": "เพลย์ลิสต์ {count} อันดับแรกใน{country}",
     "noChartData": "ไม่มีข้อมูลชาร์ต",
-    "worldwide": "ทั่วโลก"
+    "worldwide": "ทั่วโลก",
+    "in": "Most played in {country}"
   },
   "favorites": {
     "title": "รายการโปรด",
@@ -848,7 +849,8 @@
     "removeFromFavorites": "ลบจากรายการโปรด",
     "download": "ดาวน์โหลด",
     "inQueue": "อยู่ในคิวดาวน์โหลดแล้ว",
-    "alreadyDownloaded": "ดาวน์โหลดแล้ว"
+    "alreadyDownloaded": "ดาวน์โหลดแล้ว",
+    "explicit": "Explicit"
   },
   "albumView": {
     "downloadAlbum": "ดาวน์โหลดอัลบั้ม",
@@ -861,7 +863,13 @@
     "selectAll": "เลือกทั้งหมด",
     "selected": "เลือก {count} จาก {total}",
     "downloadSelected": "ดาวน์โหลด {count} เพลง",
-    "tracksCount": "{count} เพลง, {duration}"
+    "tracksCount": "{count} เพลง, {duration}",
+    "types": {
+      "album": "Album",
+      "ep": "EP",
+      "single": "Single",
+      "compilation": "Compilation"
+    }
   },
   "artistView": {
     "downloadTopTracks": "ดาวน์โหลดเพลงยอดนิยม",
@@ -901,7 +909,8 @@
     "inQueue": "อยู่ในคิวแล้ว",
     "alreadyDownloaded": "ดาวน์โหลดแล้ว",
     "tracksCount": "{count} เพลง, {duration}",
-    "loadingTracks": "กำลังโหลดเพลง..."
+    "loadingTracks": "กำลังโหลดเพลง...",
+    "diff": "{existing} already downloaded · {n} new"
   },
   "downloadPanel": {
     "downloads": "ดาวน์โหลด",
@@ -1010,7 +1019,8 @@
     "maximizeWindow": "ขยายหน้าต่าง",
     "closeWindow": "ปิดหน้าต่าง",
     "windowControls": "ตัวควบคุมหน้าต่าง",
-    "closeNotification": "ปิดการแจ้งเตือน"
+    "closeNotification": "ปิดการแจ้งเตือน",
+    "skipToContent": "Skip to content"
   },
   "sync": {
     "sortBy": "เรียงตาม",
@@ -1636,7 +1646,8 @@
     "signUp": "Create account",
     "creating": "Creating…",
     "haveAccount": "I already have an account",
-    "createAccount": "Create account"
+    "createAccount": "Create account",
+    "lockedBodyNoPlan": "This module is not part of your current plan. Ask the administrator to enable it, then check again."
   },
   "onboarding": {
     "steps": {

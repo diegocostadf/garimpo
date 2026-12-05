@@ -14,7 +14,7 @@ import { useContextMenu } from '../composables/useContextMenu'
 import type { Artist, Track, Album } from '../types'
 import { qobuzRecordType } from '../utils/qobuzMap'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const route = useRoute()
 const favoritesStore = useFavoritesStore()
@@ -496,10 +496,10 @@ const contextMenuItems = computed(() => {
           <span class="font-display uppercase text-[64px] text-foreground-muted">{{ (artist.name || '?').charAt(0) }}</span>
         </div>
         <div class="flex-1">
-          <p class="font-mono text-[10px] tracking-[0.3em] uppercase text-primary-400 mb-2">{{ t('common.artist') }}</p>
-          <h1 class="font-display uppercase text-[34px] leading-[1.02] tracking-[-0.01em] mb-4">{{ artist.name }}</h1>
+          <p class="font-mono text-[10px] uppercase text-primary-400 mb-2">{{ t('common.artist') }}</p>
+          <h1 class="font-display uppercase text-[clamp(24px,2.6vw,34px)] leading-[1.02] tracking-[-0.01em] mb-4 break-words">{{ artist.name }}</h1>
           <p v-if="artist.nb_fan" class="text-foreground-muted mb-4">
-            {{ artist.nb_fan.toLocaleString() }} {{ t('common.fans') }}
+            {{ artist.nb_fan.toLocaleString(locale) }} {{ t('common.fans') }}
           </p>
           <div class="flex gap-3">
             <button
@@ -535,7 +535,7 @@ const contextMenuItems = computed(() => {
 
       <!-- Latest Release Highlight -->
       <section v-if="latestRelease && !isLoadingDetails" class="mb-8">
-        <h2 class="font-display text-[15px] uppercase tracking-[0.06em] mb-4">{{ t('artistView.latestRelease') }}</h2>
+        <h2 class="font-display text-[15px] uppercase mb-4">{{ t('artistView.latestRelease') }}</h2>
         <div class="flex gap-6 p-4 border border-line bg-background-secondary/70">
           <!-- Large album cover -->
           <img
@@ -581,7 +581,7 @@ const contextMenuItems = computed(() => {
 
       <!-- Top Tracks -->
       <section v-if="topTracks.length > 0">
-        <h2 class="font-display text-[15px] uppercase tracking-[0.06em] mb-4">{{ t('artistView.topTracks') }}</h2>
+        <h2 class="font-display text-[15px] uppercase mb-4">{{ t('artistView.topTracks') }}</h2>
         <div class="space-y-1">
           <TrackCard
             v-for="(track, index) in topTracks.slice(0, 10)"
@@ -596,7 +596,7 @@ const contextMenuItems = computed(() => {
       <!-- Discography Section -->
       <section v-if="albums.length > 0 || isLoadingDetails">
         <div class="flex items-center gap-3 mb-4">
-          <h2 class="font-display text-[15px] uppercase tracking-[0.06em]">{{ t('artistView.discography') }}</h2>
+          <h2 class="font-display text-[15px] uppercase">{{ t('artistView.discography') }}</h2>
           <!-- Loading indicator for album details -->
           <div v-if="isLoadingDetails" class="flex items-center gap-2 text-sm text-foreground-muted">
             <div class="animate-spin w-4 h-4 border-2 border-primary-500 border-t-transparent rounded-full"></div>
@@ -643,7 +643,7 @@ const contextMenuItems = computed(() => {
           <svg class="w-4 h-4 text-foreground-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
           </svg>
-          <select
+          <select :aria-label="t('listControls.sortBy')"
             v-model="discographySort"
             class="text-sm bg-background-secondary text-foreground rounded-lg px-3 py-1.5 border border-line focus:border-primary-500 outline-none"
           >

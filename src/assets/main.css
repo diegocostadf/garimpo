@@ -319,8 +319,8 @@
 
 @layer components {
   .btn {
-    @apply px-4 py-2 rounded-xl font-medium transition-all duration-200;
-    min-height: 40px;
+    @apply px-4 py-2 rounded-xl font-medium transition-all duration-200 whitespace-nowrap;
+    min-height: 44px;
   }
 
   .btn-primary {
@@ -493,7 +493,7 @@ body {
 }
 h1.font-display { font-size: 44px; line-height: 1; }
 h2.font-display { font-size: 20px; line-height: 1.1; }
-.font-mono.uppercase { letter-spacing: 0.12em; }
+.font-mono.uppercase { letter-spacing: 0.02em; }
 .text-\[8px\], .text-\[8\.5px\], .text-\[9px\], .text-\[9\.5px\],
 .text-\[10px\], .text-\[10\.5px\] { font-size: 11px; line-height: 1.4; }
 .rounded-sm, .rounded-\[1px\], .rounded-\[2px\] { border-radius: 6px; }
@@ -525,3 +525,30 @@ textarea.input { border-radius: 16px; }
 [data-mode="light"] .text-blue-400 { color: rgb(29 78 216); }
 [data-mode="light"] .text-qobuz-400,
 [data-mode="light"] .text-qobuz-500 { color: rgb(14 116 144); }
+
+/* A list that scrolls fades at the bottom edge, so hidden items are hinted. */
+.nav-fade {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+}
+
+/* Keyboard focus: a clear ring in both modes (mouse clicks stay quiet). */
+:focus-visible {
+  outline: 2px solid rgb(var(--primary-500));
+  outline-offset: 2px;
+}
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline-offset: 0;
+}
+
+/* Skip link: hidden until focused with the keyboard. */
+.skip-link {
+  position: fixed; top: 8px; left: 8px; z-index: 1000;
+  padding: 10px 16px; border-radius: 9999px;
+  background: rgb(var(--primary-500)); color: #fff; font-size: 14px;
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+
+/* Checkboxes big enough to hit; their label row is a 44px target. */
+input[type="checkbox"] { width: 20px; height: 20px; flex-shrink: 0; }
+label:has(> input[type="checkbox"]) { min-height: 44px; }

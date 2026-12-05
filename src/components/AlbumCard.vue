@@ -177,7 +177,7 @@ const contextMenuItems = computed(() => [
           :title="t('albumView.downloadAlbum')"
           :aria-label="t('albumView.downloadAlbum')"
           class="w-11 h-11 rounded-full flex items-center justify-center text-white cursor-pointer
-                 shadow-lg transform scale-95 group-hover:scale-100 transition-transform"
+                 shadow-lg transform group-hover:scale-105 transition-transform"
           :class="(album as any).source === 'qobuz' ? 'bg-qobuz-600' : 'bg-primary-500'">
           <!-- Download icon -->
           <svg v-if="!isDownloading" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg>

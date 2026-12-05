@@ -425,7 +425,7 @@ const themeOptions: { value: ColorTheme; label: string; colors: string[] }[] = [
   { value: 'garimpo', label: 'Garimpo', colors: ['#000000', '#D71921', '#F2F2F2'] }, // i18n-exempt
   { value: 'signal', label: 'Signal', colors: ['#C8F135', '#8FAE24', '#59C2D6'] },
   { value: 'violet', label: 'Violet', colors: ['#8B5CF6', '#6366F1', '#3B82F6'] },
-  { value: 'spotify', label: 'Spotify', colors: ['#1DB954', '#1ED760', '#17A34A'] },
+  { value: 'spotify', label: 'Green', colors: ['#1DB954', '#1ED760', '#17A34A'] }, // i18n-exempt
   { value: 'rose', label: 'Rose', colors: ['#F43F5E', '#EC4899', '#DB2777'] },
   { value: 'ocean', label: 'Ocean', colors: ['#3B82F6', '#2563EB', '#1D4ED8'] },
   { value: 'sunset', label: 'Sunset', colors: ['#F97316', '#EA580C', '#DC2626'] },
@@ -503,7 +503,7 @@ async function reindexLibrary() {
       <h1 class="text-[32px] font-semibold tracking-tight">{{ t('settings.title') }}</h1>
       <!-- Settings Search -->
       <div class="relative w-64">
-        <input
+        <input :aria-label="t('settings.searchSettings')"
           v-model="settingsSearch"
           type="text"
           :placeholder="t('settings.searchSettings')"
@@ -554,7 +554,7 @@ async function reindexLibrary() {
     <!-- Settings Profiles -->
     <section v-if="isSectionVisible('profiles')" class="card">
       <h2
-        class="font-display text-[13px] uppercase tracking-[0.08em] border-b border-line pb-2 flex items-center gap-2"
+        class="font-display text-[13px] uppercase border-b border-line pb-2 flex items-center gap-2"
       >
         <svg class="w-5 h-5 text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -571,7 +571,7 @@ async function reindexLibrary() {
     <!-- Appearance Settings -->
     <section v-if="isSectionVisible('appearance')" class="card">
       <h2
-        class="font-display text-[13px] uppercase tracking-[0.08em] border-b border-line pb-2 flex items-center gap-2"
+        class="font-display text-[13px] uppercase border-b border-line pb-2 flex items-center gap-2"
       >
         <svg class="w-5 h-5 text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -583,7 +583,7 @@ async function reindexLibrary() {
       <div v-show="expandedSections.appearance" class="space-y-6 pt-6">
         <!-- Theme Mode Toggle -->
         <div>
-          <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-3">{{ t('settings.themeMode') }}</label>
+          <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-3">{{ t('settings.themeMode') }}</label>
           <div class="flex gap-2">
             <button
               @click="settingsStore.setTheme('dark')"
@@ -626,7 +626,7 @@ async function reindexLibrary() {
 
         <!-- Color Theme -->
         <div>
-          <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-3">{{ t('settings.colorTheme') }}</label>
+          <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-3">{{ t('settings.colorTheme') }}</label>
           <div class="grid grid-cols-4 gap-3">
             <button
               v-for="theme in themeOptions"
@@ -699,7 +699,7 @@ async function reindexLibrary() {
       <div class="mt-4">
         <label class="block text-sm font-medium mb-1">{{ t('settings.favoritesDefaultTab') }}</label>
         <p class="text-xs text-foreground-muted mb-2">{{ t('settings.favoritesDefaultTabDesc') }}</p>
-        <select
+        <select :aria-label="t('settings.favoritesDefaultTab')"
           v-model="settingsStore.settings.appearance.favoritesDefaultTab"
           @change="saveNow"
           class="w-full px-3 py-2 bg-background-main/60 text-sm border border-line focus:border-primary-500/50 outline-none"
@@ -715,7 +715,7 @@ async function reindexLibrary() {
     <!-- Languages Section -->
     <section v-if="isSectionVisible('languages')" class="card">
       <h2
-        class="font-display text-[13px] uppercase tracking-[0.08em] border-b border-line pb-2 flex items-center gap-2"
+        class="font-display text-[13px] uppercase border-b border-line pb-2 flex items-center gap-2"
       >
         <svg class="w-5 h-5 text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -745,7 +745,7 @@ async function reindexLibrary() {
     <!-- Downloads Settings -->
     <section v-if="isSectionVisible('downloads')" class="card">
       <h2
-        class="font-display text-[13px] uppercase tracking-[0.08em] border-b border-line pb-2 flex items-center gap-2"
+        class="font-display text-[13px] uppercase border-b border-line pb-2 flex items-center gap-2"
       >
         <svg class="w-5 h-5 text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -757,23 +757,23 @@ async function reindexLibrary() {
       <div v-show="expandedSections.downloads" class="space-y-6 pt-6">
         <!-- Download Path -->
         <div>
-        <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-2">{{ t('settings.downloadLocation') }}</label>
+        <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-2">{{ t('settings.downloadLocation') }}</label>
         <div class="flex gap-2">
-          <input
+          <input :aria-label="t('settings.downloadLocation')"
             :value="settingsStore.settings.downloadPath || t('settings.notSet')"
             readonly
             class="flex-1 px-3 py-2 bg-background-main/60 font-mono text-[13px] border border-line outline-none cursor-default"
           />
           <button
             @click="settingsStore.selectDownloadPath()"
-            class="px-3 py-2 font-mono text-[10.5px] uppercase tracking-[0.12em] border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors"
+            class="px-3 py-2 font-mono text-[10.5px] uppercase border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors"
           >
             {{ t('common.browse') }}
           </button>
           <button
             v-if="settingsStore.settings.downloadPath"
             @click="settingsStore.openDownloadPath()"
-            class="px-3 py-2 font-mono text-[10.5px] uppercase tracking-[0.12em] border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors"
+            class="px-3 py-2 font-mono text-[10.5px] uppercase border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors"
             :title="t('settings.openFolder')"
           >
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -786,8 +786,8 @@ async function reindexLibrary() {
 
       <!-- Concurrent Downloads -->
       <div>
-        <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-2">{{ t('settings.concurrentDownloads') }}</label>
-        <input
+        <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-2">{{ t('settings.concurrentDownloads') }}</label>
+        <input :aria-label="t('settings.concurrentDownloads')"
           type="number"
           min="1"
           max="50"
@@ -798,8 +798,8 @@ async function reindexLibrary() {
 
       <!-- Download Pacing (issue #86) -->
       <div>
-        <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-2">{{ t('settings.downloadPacing') }}</label>
-        <select
+        <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-2">{{ t('settings.downloadPacing') }}</label>
+        <select :aria-label="t('settings.downloadPacing')"
           v-model="settingsStore.settings.downloadPacing"
           @change="saveNow"
           class="w-full px-3 py-2 bg-background-main/60 text-sm border border-line focus:border-primary-500/50 outline-none"
@@ -813,8 +813,8 @@ async function reindexLibrary() {
 
       <!-- Preferred Bitrate -->
       <div>
-        <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-2">{{ t('settings.preferredBitrate') }}</label>
-        <select
+        <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-2">{{ t('settings.preferredBitrate') }}</label>
+        <select :aria-label="t('settings.preferredBitrate')"
           v-model="settingsStore.settings.quality"
           @change="saveNow"
           class="w-full px-3 py-2 bg-background-main/60 text-sm border border-line focus:border-primary-500/50 outline-none"
@@ -828,8 +828,8 @@ async function reindexLibrary() {
 
       <!-- Overwrite Files -->
       <div>
-        <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-2">{{ t('settings.overwriteFiles') }}</label>
-        <select
+        <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-2">{{ t('settings.overwriteFiles') }}</label>
+        <select :aria-label="t('settings.overwriteFiles')"
           v-model="settingsStore.settings.overwriteFiles"
           @change="saveNow"
           class="w-full px-3 py-2 bg-background-main/60 text-sm border border-line focus:border-primary-500/50 outline-none"
@@ -856,7 +856,7 @@ async function reindexLibrary() {
           <button
             @click="reindexLibrary"
             :disabled="reindexing"
-            class="px-3 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] bg-background-main/60 border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 disabled:opacity-50 transition-colors"
+            class="px-3 py-1.5 font-mono text-[10.5px] uppercase bg-background-main/60 border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 disabled:opacity-50 transition-colors"
           >
             {{ reindexing ? t('settings.reindexingLibrary') : t('settings.reindexLibrary') }}
           </button>
@@ -933,8 +933,8 @@ async function reindexLibrary() {
               <span class="text-xs text-foreground-muted cursor-help" :title="t('settings.createAlbumPlaylistFileHelp')">ⓘ</span>
             </label>
             <div>
-            <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-1.5">{{ t('settings.m3uTemplate') }}</label>
-            <input
+            <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-1.5">{{ t('settings.m3uTemplate') }}</label>
+            <input :aria-label="t('settings.m3uTemplate')"
               v-model="settingsStore.settings.m3uNameTemplate"
               type="text"
               placeholder="%playlist%"
@@ -963,7 +963,7 @@ async function reindexLibrary() {
     <!-- Folders Settings -->
     <section v-if="isSectionVisible('folders')" class="card">
       <h2
-        class="font-display text-[13px] uppercase tracking-[0.08em] border-b border-line pb-2 flex items-center gap-2"
+        class="font-display text-[13px] uppercase border-b border-line pb-2 flex items-center gap-2"
       >
         <svg class="w-5 h-5 text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -986,8 +986,8 @@ async function reindexLibrary() {
             <span class="text-sm">{{ t('settings.createPlaylistFolder') }}</span>
           </label>
           <div v-if="settingsStore.settings.createPlaylistFolder">
-            <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-1.5">{{ t('settings.playlistFolderTemplate') }}</label>
-            <input
+            <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-1.5">{{ t('settings.playlistFolderTemplate') }}</label>
+            <input :aria-label="t('settings.playlistFolderTemplate')"
               v-model="settingsStore.settings.playlistFolderTemplate"
               type="text"
               placeholder="%playlist%"
@@ -1008,8 +1008,8 @@ async function reindexLibrary() {
             <span class="text-sm">{{ t('settings.createArtistFolder') }}</span>
           </label>
           <div v-if="settingsStore.settings.createArtistFolder">
-            <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-1.5">{{ t('settings.artistFolderTemplate') }}</label>
-            <input
+            <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-1.5">{{ t('settings.artistFolderTemplate') }}</label>
+            <input :aria-label="t('settings.artistFolderTemplate')"
               v-model="settingsStore.settings.artistFolderTemplate"
               type="text"
               placeholder="%artist%"
@@ -1029,8 +1029,8 @@ async function reindexLibrary() {
             <span class="text-sm">{{ t('settings.createAlbumFolder') }}</span>
           </label>
           <div v-if="settingsStore.settings.createAlbumFolder">
-            <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-1.5">{{ t('settings.albumFolderTemplate') }}</label>
-            <input
+            <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-1.5">{{ t('settings.albumFolderTemplate') }}</label>
+            <input :aria-label="t('settings.albumFolderTemplate')"
               v-model="settingsStore.settings.albumFolderTemplate"
               type="text"
               placeholder="%artist% - %album%"
@@ -1079,7 +1079,7 @@ async function reindexLibrary() {
 
         <!-- Available template variables -->
         <div class="p-3 bg-background-main/60 border border-line">
-          <p class="font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-2">{{ t('settings.availableTemplateVars') }}</p>
+          <p class="font-mono text-[10px] uppercase text-foreground-muted mb-2">{{ t('settings.availableTemplateVars') }}</p>
           <div class="flex flex-wrap gap-2">
             <code class="font-mono text-[10px] px-2 py-1 bg-background-main border border-line text-foreground-muted">%artist%</code>
             <code class="font-mono text-[10px] px-2 py-1 bg-background-main border border-line text-foreground-muted">%album%</code>
@@ -1095,7 +1095,7 @@ async function reindexLibrary() {
 
         <!-- Folder structure preview -->
         <div class="p-3 bg-background-main/60 border border-line">
-          <p class="font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-1">{{ t('settings.examplePath') }}</p>
+          <p class="font-mono text-[10px] uppercase text-foreground-muted mb-1">{{ t('settings.examplePath') }}</p>
           <code class="text-sm text-primary-400">
             ~/Music/Garimpo/<span v-if="settingsStore.settings.createArtistFolder">{{ settingsStore.settings.artistFolderTemplate.replace('%artist%', t('settings.exampleArtistName')) }}/</span><span v-if="settingsStore.settings.createAlbumFolder">{{ settingsStore.settings.albumFolderTemplate.replace('%artist%', t('analyzer.fields.artist')).replace('%album%', t('analyzer.fields.album')).replace('%year%', '2024').replace('%label%', t('analyzer.fields.label')).replace('%explicit%', t('analyzer.fields.explicit')) }}/</span>01 - Track.mp3
           </code>
@@ -1106,7 +1106,7 @@ async function reindexLibrary() {
     <!-- Templates Settings -->
     <section v-if="isSectionVisible('templates')" class="card">
       <h2
-        class="font-display text-[13px] uppercase tracking-[0.08em] border-b border-line pb-2 flex items-center gap-2"
+        class="font-display text-[13px] uppercase border-b border-line pb-2 flex items-center gap-2"
       >
         <svg class="w-5 h-5 text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -1118,8 +1118,8 @@ async function reindexLibrary() {
       <div v-show="expandedSections.templates" class="space-y-6 pt-6">
         <!-- Trackname template -->
         <div class="space-y-3">
-        <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted">{{ t('settings.tracknameTemplate') }}</label>
-        <input
+        <label class="block font-mono text-[10px] uppercase text-foreground-muted">{{ t('settings.tracknameTemplate') }}</label>
+        <input :aria-label="t('settings.tracknameTemplate')"
           v-model="settingsStore.settings.trackNameTemplate"
           type="text"
           placeholder="%artist% - %title%"
@@ -1146,8 +1146,8 @@ async function reindexLibrary() {
 
       <!-- Album track template -->
       <div class="space-y-3">
-        <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted">{{ t('settings.albumTrackTemplate') }}</label>
-        <input
+        <label class="block font-mono text-[10px] uppercase text-foreground-muted">{{ t('settings.albumTrackTemplate') }}</label>
+        <input :aria-label="t('settings.albumTrackTemplate')"
           v-model="settingsStore.settings.albumTrackTemplate"
           type="text"
           placeholder="%tracknumber% - %title%"
@@ -1174,8 +1174,8 @@ async function reindexLibrary() {
 
       <!-- Playlist track template -->
       <div class="space-y-3">
-        <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted">{{ t('settings.playlistTrackTemplate') }}</label>
-        <input
+        <label class="block font-mono text-[10px] uppercase text-foreground-muted">{{ t('settings.playlistTrackTemplate') }}</label>
+        <input :aria-label="t('settings.playlistTrackTemplate')"
           v-model="settingsStore.settings.playlistTrackTemplate"
           type="text"
           placeholder="%position% - %artist% - %title%"
@@ -1204,13 +1204,13 @@ async function reindexLibrary() {
         <div class="flex justify-end gap-3 pt-4 border-t border-line">
           <button
             @click="resetTemplates"
-            class="px-3 py-2 font-mono text-[10.5px] uppercase tracking-[0.12em] border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors"
+            class="px-3 py-2 font-mono text-[10.5px] uppercase border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors"
           >
             {{ t('settings.resetToDefault') }}
           </button>
           <button
             @click="settingsStore.saveSettings()"
-            class="btn btn-primary font-mono text-[11px] tracking-[0.1em] uppercase"
+            class="btn btn-primary font-mono text-[11px] uppercase"
           >
             {{ t('common.save') }}
           </button>
@@ -1221,7 +1221,7 @@ async function reindexLibrary() {
     <!-- Metadata Settings -->
     <section v-if="isSectionVisible('metadata')" class="card">
       <h2
-        class="font-display text-[13px] uppercase tracking-[0.08em] border-b border-line pb-2 flex items-center gap-2"
+        class="font-display text-[13px] uppercase border-b border-line pb-2 flex items-center gap-2"
       >
         <svg class="w-5 h-5 text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -1294,7 +1294,7 @@ async function reindexLibrary() {
     <!-- Album Covers Settings -->
     <section v-if="isSectionVisible('albumCovers')" class="card">
       <h2
-        class="font-display text-[13px] uppercase tracking-[0.08em] border-b border-line pb-2 flex items-center gap-2"
+        class="font-display text-[13px] uppercase border-b border-line pb-2 flex items-center gap-2"
       >
         <svg class="w-5 h-5 text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -1316,8 +1316,8 @@ async function reindexLibrary() {
 
       <!-- Cover name template -->
       <div>
-        <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-2">{{ t('settings.coverNameTemplate') }}</label>
-        <input
+        <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-2">{{ t('settings.coverNameTemplate') }}</label>
+        <input :aria-label="t('settings.coverNameTemplate')"
           v-model="settingsStore.settings.albumCovers.coverNameTemplate"
           type="text"
           :placeholder="'cover' /* i18n-exempt: default cover filename, not copy */"
@@ -1337,8 +1337,8 @@ async function reindexLibrary() {
 
       <!-- Local artwork size -->
       <div>
-        <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-2">{{ t('settings.localArtwork') }}</label>
-        <input
+        <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-2">{{ t('settings.localArtwork') }}</label>
+        <input :aria-label="t('settings.localArtwork')"
           v-model.number="settingsStore.settings.albumCovers.localArtworkSize"
           type="number"
           min="100"
@@ -1350,8 +1350,8 @@ async function reindexLibrary() {
 
       <!-- Embedded artwork size -->
       <div>
-        <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-2">{{ t('settings.embeddedArtwork') }}</label>
-        <input
+        <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-2">{{ t('settings.embeddedArtwork') }}</label>
+        <input :aria-label="t('settings.embeddedArtwork')"
           v-model.number="settingsStore.settings.albumCovers.embeddedArtworkSize"
           type="number"
           min="100"
@@ -1363,8 +1363,8 @@ async function reindexLibrary() {
 
       <!-- Local artwork format -->
       <div>
-        <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-2">{{ t('settings.localArtworkFormat') }}</label>
-        <select
+        <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-2">{{ t('settings.localArtworkFormat') }}</label>
+        <select :aria-label="t('settings.localArtworkFormat')"
           v-model="settingsStore.settings.albumCovers.localArtworkFormat"
           class="w-full px-3 py-2 bg-background-main/60 text-sm border border-line focus:border-primary-500/50 outline-none"
         >
@@ -1396,8 +1396,8 @@ async function reindexLibrary() {
 
         <!-- JPEG image quality -->
         <div>
-          <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-2">{{ t('settings.jpegQuality') }}</label>
-          <input
+          <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-2">{{ t('settings.jpegQuality') }}</label>
+          <input :aria-label="t('settings.jpegQuality')"
             v-model.number="settingsStore.settings.albumCovers.jpegImageQuality"
             type="number"
             min="1"
@@ -1413,7 +1413,7 @@ async function reindexLibrary() {
     <!-- Which tags to save -->
     <section v-if="isSectionVisible('tags')" class="card">
       <h2
-        class="font-display text-[13px] uppercase tracking-[0.08em] border-b border-line pb-2 flex items-center gap-2"
+        class="font-display text-[13px] uppercase border-b border-line pb-2 flex items-center gap-2"
       >
         <svg class="w-5 h-5 text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -1648,7 +1648,7 @@ async function reindexLibrary() {
     <!-- Other Settings -->
     <section v-if="isSectionVisible('other')" class="card">
       <h2
-        class="font-display text-[13px] uppercase tracking-[0.08em] border-b border-line pb-2 flex items-center gap-2"
+        class="font-display text-[13px] uppercase border-b border-line pb-2 flex items-center gap-2"
       >
         <svg class="w-5 h-5 text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -1765,8 +1765,8 @@ async function reindexLibrary() {
       <!-- Dropdown options -->
       <div class="grid grid-cols-2 gap-6 pt-4 border-t border-line">
         <div>
-          <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-2">{{ t('settings.artistSeparator') }}</label>
-          <select
+          <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-2">{{ t('settings.artistSeparator') }}</label>
+          <select :aria-label="t('settings.artistSeparator')"
             v-model="settingsStore.settings.artistSeparator"
             class="w-full px-3 py-2 bg-background-main/60 text-sm border border-line focus:border-primary-500/50 outline-none"
           >
@@ -1779,8 +1779,8 @@ async function reindexLibrary() {
           </select>
         </div>
         <div>
-          <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-2">{{ t('settings.flacDateFormat') }}</label>
-          <select
+          <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-2">{{ t('settings.flacDateFormat') }}</label>
+          <select :aria-label="t('settings.flacDateFormat')"
             v-model="settingsStore.settings.dateFormatFlac"
             class="w-full px-3 py-2 bg-background-main/60 text-sm border border-line focus:border-primary-500/50 outline-none"
           >
@@ -1793,8 +1793,8 @@ async function reindexLibrary() {
           </select>
         </div>
         <div>
-          <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-2">{{ t('settings.featuredArtists') }}</label>
-          <select
+          <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-2">{{ t('settings.featuredArtists') }}</label>
+          <select :aria-label="t('settings.featuredArtists')"
             v-model="settingsStore.settings.featuredArtistsHandling"
             class="w-full px-3 py-2 bg-background-main/60 text-sm border border-line focus:border-primary-500/50 outline-none"
           >
@@ -1805,8 +1805,8 @@ async function reindexLibrary() {
           </select>
         </div>
         <div>
-          <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-2">{{ t('settings.titleCasing') }}</label>
-          <select
+          <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-2">{{ t('settings.titleCasing') }}</label>
+          <select :aria-label="t('settings.titleCasing')"
             v-model="settingsStore.settings.titleCasing"
             class="w-full px-3 py-2 bg-background-main/60 text-sm border border-line focus:border-primary-500/50 outline-none"
           >
@@ -1818,8 +1818,8 @@ async function reindexLibrary() {
           </select>
         </div>
         <div>
-          <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-2">{{ t('settings.artistCasing') }}</label>
-          <select
+          <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-2">{{ t('settings.artistCasing') }}</label>
+          <select :aria-label="t('settings.artistCasing')"
             v-model="settingsStore.settings.artistCasing"
             class="w-full px-3 py-2 bg-background-main/60 text-sm border border-line focus:border-primary-500/50 outline-none"
           >
@@ -1834,7 +1834,7 @@ async function reindexLibrary() {
 
       <!-- Preview Volume -->
       <div class="pt-4 border-t border-line">
-        <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-3">
+        <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-3">
           {{ t('settings.previewVolume') }}: {{ settingsStore.settings.previewVolume }}%
         </label>
         <div class="flex items-center gap-4">
@@ -1842,7 +1842,7 @@ async function reindexLibrary() {
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
               d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
           </svg>
-          <input
+          <input :aria-label="t('settings.previewVolume')"
             type="range"
             min="0"
             max="100"
@@ -1889,7 +1889,7 @@ async function reindexLibrary() {
 
     <section v-if="isSectionVisible('accounts')" class="card">
       <h2
-        class="font-display text-[13px] uppercase tracking-[0.08em] border-b border-line pb-2 flex items-center gap-2"
+        class="font-display text-[13px] uppercase border-b border-line pb-2 flex items-center gap-2"
       >
         <svg class="w-5 h-5 text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -1921,9 +1921,9 @@ async function reindexLibrary() {
         <div class="text-sm">
           <button v-if="authStore.isLoggedIn" type="button" @click="showArlField = !showArlField" class="font-mono text-[11px] uppercase text-foreground-muted hover:text-foreground">{{ showArlField ? '▾' : '▸' }} {{ t('settings.deezerAdvancedArl') }}</button>
           <div v-show="!authStore.isLoggedIn || showArlField" :class="authStore.isLoggedIn ? 'pt-4' : ''" data-testid="arl-field">
-        <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-2">{{ t('login.arlToken') }}</label>
+        <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-2">{{ t('login.arlToken') }}</label>
         <div class="flex gap-2">
-          <input
+          <input :aria-label="t('login.arlToken')"
             v-model="settingsStore.settings.arl"
             type="password"
             :placeholder="t('login.arlPlaceholder')"
@@ -1934,7 +1934,7 @@ async function reindexLibrary() {
           <button
             type="button"
             @click="pasteArl"
-            class="px-3 py-2 font-mono text-[10.5px] uppercase tracking-[0.12em] border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors"
+            class="px-3 py-2 font-mono text-[10.5px] uppercase border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors"
             :title="t('common.pasteFromClipboard')"
           >
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -1944,7 +1944,7 @@ async function reindexLibrary() {
           <button
             @click="applyArl"
             :disabled="arlLoading"
-            class="btn btn-primary px-6 font-mono text-[11px] tracking-[0.1em] uppercase"
+            class="btn btn-primary px-6 font-mono text-[11px] uppercase"
             :class="{ 'opacity-50 cursor-not-allowed': arlLoading }"
           >
             <span v-if="arlLoading" class="flex items-center gap-2">
@@ -1983,12 +1983,12 @@ async function reindexLibrary() {
     <!-- Qobuz Integration (WIP — feature/qobuz-integration) -->
     <section v-if="isSectionVisible('qobuz')" class="card">
       <h2
-        class="font-display text-[13px] uppercase tracking-[0.08em] border-b border-line pb-2 flex items-center gap-2"
+        class="font-display text-[13px] uppercase border-b border-line pb-2 flex items-center gap-2"
       >
         <svg class="w-5 h-5 text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
         </svg>
-        {{ t('settings.qobuz.title') }} <span class="font-mono text-[9px] px-1.5 py-0.5 border border-primary-500/40 text-primary-400 tracking-[0.12em]">HI-RES</span>
+        {{ t('settings.qobuz.title') }} <span class="font-mono text-[10px] px-1.5 py-0.5 border border-primary-500/40 text-primary-400">HI-RES</span>
       </h2>
 
       <div v-show="expandedSections.qobuz" class="space-y-5 pt-6">
@@ -2000,10 +2000,10 @@ async function reindexLibrary() {
         </p>
 
         <div v-if="settingsStore.isQobuzConnected" class="flex items-center gap-3">
-          <span class="font-mono text-[10.5px] tracking-[0.12em] uppercase text-foreground border-l-2 border-line-strong pl-2">{{ t('settings.qobuz.connected') }}</span>
+          <span class="font-mono text-[10.5px] uppercase text-foreground border-l-2 border-line-strong pl-2">{{ t('settings.qobuz.connected') }}</span>
           <button
             @click="disconnectQobuz"
-            class="ml-auto px-3 py-2 font-mono text-[10.5px] uppercase tracking-[0.12em] border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors"
+            class="ml-auto px-3 py-2 font-mono text-[10.5px] uppercase border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors"
           >
             {{ t('settings.qobuz.disconnect') }}
           </button>
@@ -2014,7 +2014,7 @@ async function reindexLibrary() {
             type="button"
             @click="connectQobuz"
             :disabled="qobuzConnecting"
-            class="btn btn-primary font-mono text-[11px] uppercase tracking-[0.12em] disabled:opacity-50"
+            class="btn btn-primary font-mono text-[11px] uppercase disabled:opacity-50"
           >
             <span v-if="qobuzConnecting">{{ t('settings.qobuz.connecting') }}</span>
             <span v-else>{{ t('settings.qobuz.connect') }}</span>
@@ -2023,9 +2023,9 @@ async function reindexLibrary() {
           <!-- Token-paste alternative (#114) — for users who only hold a
                user_auth_token or whose region blocks the login window -->
           <div class="pt-3 border-t border-line space-y-2">
-            <label class="block font-mono text-[10px] tracking-[0.12em] uppercase text-foreground-muted">{{ t('settings.qobuz.tokenLabel') }}</label>
+            <label class="block font-mono text-[10px] uppercase text-foreground-muted">{{ t('settings.qobuz.tokenLabel') }}</label>
             <div class="flex gap-2">
-              <input
+              <input :aria-label="t('settings.qobuz.tokenLabel')"
                 v-model="qobuzTokenInput"
                 type="password"
                 :placeholder="t('settings.qobuz.tokenPlaceholder')"
@@ -2036,7 +2036,7 @@ async function reindexLibrary() {
                 type="button"
                 @click="connectQobuzToken"
                 :disabled="qobuzConnecting || !qobuzTokenInput.trim()"
-                class="px-3 py-2 font-mono text-[10.5px] uppercase tracking-[0.12em] border border-primary-500/50 text-primary-400 hover:bg-primary-500 hover:text-white transition-colors disabled:opacity-50"
+                class="px-3 py-2 font-mono text-[10.5px] uppercase border border-primary-500/50 text-primary-400 hover:bg-primary-500 hover:text-white transition-colors disabled:opacity-50"
               >{{ t('settings.qobuz.tokenConnect') }}</button>
             </div>
             <p class="text-xs text-foreground-muted">{{ t('settings.qobuz.tokenHelp') }}</p>
@@ -2047,7 +2047,7 @@ async function reindexLibrary() {
             <button
               type="button"
               @click="qobuzAdvancedOpen = !qobuzAdvancedOpen"
-              class="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.12em] uppercase text-foreground-muted hover:text-foreground-muted transition-colors"
+              class="flex items-center gap-1.5 font-mono text-[10px] uppercase text-foreground-muted hover:text-foreground-muted transition-colors"
             >
               <svg class="w-3 h-3 transition-transform" :class="qobuzAdvancedOpen ? 'rotate-90' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
@@ -2056,19 +2056,19 @@ async function reindexLibrary() {
             </button>
             <div v-if="qobuzAdvancedOpen" class="space-y-2 pl-1">
               <p class="text-xs text-foreground-muted">{{ t('settings.qobuz.advancedHelp') }}</p>
-              <input
+              <input :aria-label="t('settings.qobuz.appIdPlaceholder')"
                 v-model="qobuzAppIdInput"
                 type="text"
                 :placeholder="t('settings.qobuz.appIdPlaceholder')"
                 class="input w-full font-mono text-xs"
               />
-              <input
+              <input :aria-label="t('settings.qobuz.appSecretPlaceholder')"
                 v-model="qobuzAppSecretInput"
                 type="password"
                 :placeholder="t('settings.qobuz.appSecretPlaceholder')"
                 class="input w-full font-mono text-xs"
               />
-              <input
+              <input :aria-label="t('settings.qobuz.userIdPlaceholder')"
                 v-model="qobuzUserIdInput"
                 type="text"
                 :placeholder="t('settings.qobuz.userIdPlaceholder')"
@@ -2091,7 +2091,7 @@ async function reindexLibrary() {
     <!-- Spotify Integration -->
     <section v-if="isSectionVisible('spotify')" class="card">
       <h2
-        class="font-display text-[13px] uppercase tracking-[0.08em] border-b border-line pb-2 flex items-center gap-2"
+        class="font-display text-[13px] uppercase border-b border-line pb-2 flex items-center gap-2"
       >
         <svg class="w-5 h-5 text-[#1DB954]" viewBox="0 0 24 24" fill="currentColor">
           <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
@@ -2117,9 +2117,9 @@ async function reindexLibrary() {
 
       <!-- Client ID -->
       <div>
-        <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-2">{{ t('settings.spotify.clientId') }}</label>
+        <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-2">{{ t('settings.spotify.clientId') }}</label>
         <div class="flex gap-2">
-          <input
+          <input :aria-label="t('settings.spotify.clientId')"
             v-model="spotifyClientId"
             type="password"
             :placeholder="t('settings.spotify.clientIdPlaceholder')"
@@ -2128,7 +2128,7 @@ async function reindexLibrary() {
           <button
             type="button"
             @click="pasteSpotifyClientId"
-            class="px-3 py-2 font-mono text-[10.5px] uppercase tracking-[0.12em] border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors"
+            class="px-3 py-2 font-mono text-[10.5px] uppercase border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors"
             :title="t('common.pasteFromClipboard')"
           >
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -2140,9 +2140,9 @@ async function reindexLibrary() {
 
       <!-- Client Secret -->
       <div>
-        <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-2">{{ t('settings.spotify.clientSecret') }}</label>
+        <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-2">{{ t('settings.spotify.clientSecret') }}</label>
         <div class="flex gap-2">
-          <input
+          <input :aria-label="t('settings.spotify.clientSecret')"
             v-model="spotifyClientSecret"
             type="password"
             :placeholder="t('settings.spotify.clientSecretPlaceholder')"
@@ -2151,7 +2151,7 @@ async function reindexLibrary() {
           <button
             type="button"
             @click="pasteSpotifyClientSecret"
-            class="px-3 py-2 font-mono text-[10.5px] uppercase tracking-[0.12em] border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors"
+            class="px-3 py-2 font-mono text-[10.5px] uppercase border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors"
             :title="t('common.pasteFromClipboard')"
           >
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -2163,8 +2163,8 @@ async function reindexLibrary() {
 
       <!-- Spotify Username -->
       <div>
-        <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-2">{{ t('settings.spotify.username') }}</label>
-        <input
+        <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-2">{{ t('settings.spotify.username') }}</label>
+        <input :aria-label="t('settings.spotify.username')"
           v-model="spotifyUsername"
           type="text"
           :placeholder="t('settings.spotify.usernamePlaceholder')"
@@ -2178,7 +2178,7 @@ async function reindexLibrary() {
         <button
           @click="testSpotifyConnection"
           :disabled="spotifyLoading"
-          class="btn btn-primary font-mono text-[11px] tracking-[0.1em] uppercase"
+          class="btn btn-primary font-mono text-[11px] uppercase"
           :class="{ 'opacity-50 cursor-not-allowed': spotifyLoading }"
         >
           <span v-if="spotifyLoading" class="flex items-center gap-2">
@@ -2240,7 +2240,7 @@ async function reindexLibrary() {
          a reset. -->
     <section v-if="isSectionVisible('backup')" class="card">
       <h2
-        class="font-display text-[13px] uppercase tracking-[0.08em] border-b border-line pb-2 flex items-center gap-2"
+        class="font-display text-[13px] uppercase border-b border-line pb-2 flex items-center gap-2"
       >
         <svg class="w-5 h-5 text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -2258,7 +2258,7 @@ async function reindexLibrary() {
     <div class="flex justify-end">
       <button
         @click="settingsStore.resetSettings()"
-        class="px-4 py-2 font-mono text-[10.5px] uppercase tracking-[0.12em] border border-primary-500/30 text-primary-400 hover:text-primary-400 hover:border-primary-500/50 transition-colors"
+        class="px-4 py-2 font-mono text-[10.5px] uppercase border border-primary-500/30 text-primary-400 hover:text-primary-400 hover:border-primary-500/50 transition-colors"
       >
         {{ t('settings.resetToDefaults') }}
       </button>

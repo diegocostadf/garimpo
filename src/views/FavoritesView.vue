@@ -545,13 +545,13 @@ async function importFromDeezer() {
 <template>
   <div class="space-y-6">
     <div class="flex items-center justify-between">
-      <h1 class="font-display uppercase text-[22px] tracking-[0.02em]">{{ t('favorites.title') }}</h1>
+      <h1 class="font-display uppercase text-[22px]">{{ t('favorites.title') }}</h1>
       <div class="flex gap-2">
         <button
           v-if="authStore.isLoggedIn && activeTab !== 'artists' && ((activeTab === 'tracks' && favoritesStore.favoriteTracks.length > 0) || (activeTab === 'albums' && favoritesStore.favoriteAlbums.length > 0) || (activeTab === 'playlists' && favoritesStore.favoritePlaylists.length > 0))"
           @click="downloadAllFavorites"
           :disabled="isDownloading"
-          class="flex items-center gap-2 px-4 py-2 font-mono text-[10.5px] tracking-[0.1em] uppercase border bg-hover text-foreground border-line-strong hover:bg-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          class="flex items-center gap-2 px-4 py-2 font-mono text-[10.5px] uppercase border bg-hover text-foreground border-line-strong hover:bg-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <svg v-if="isDownloading" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
@@ -566,7 +566,7 @@ async function importFromDeezer() {
           v-if="activeTab === 'playlists' && favoritesStore.favoritePlaylists.length > 0"
           @click="syncAllFavorites"
           :disabled="isBulkSyncing"
-          class="flex items-center gap-2 px-4 py-2 font-mono text-[10.5px] tracking-[0.1em] uppercase border bg-hover text-foreground-muted border-line-strong hover:bg-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          class="flex items-center gap-2 px-4 py-2 font-mono text-[10.5px] uppercase border bg-hover text-foreground-muted border-line-strong hover:bg-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <svg v-if="isBulkSyncing" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
@@ -581,7 +581,7 @@ async function importFromDeezer() {
           v-if="activeTab === 'artists' && favoritesStore.favoriteArtists.length > 0"
           @click="syncAllFavoriteArtists"
           :disabled="isBulkSyncing"
-          class="flex items-center gap-2 px-4 py-2 font-mono text-[10.5px] tracking-[0.1em] uppercase border bg-hover text-foreground-muted border-line-strong hover:bg-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          class="flex items-center gap-2 px-4 py-2 font-mono text-[10.5px] uppercase border bg-hover text-foreground-muted border-line-strong hover:bg-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <svg v-if="isBulkSyncing" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
@@ -596,7 +596,7 @@ async function importFromDeezer() {
           v-if="authStore.isLoggedIn"
           @click="importFromDeezer"
           :disabled="favoritesStore.isImporting"
-          class="btn btn-primary flex items-center gap-2 font-mono text-[11px] tracking-[0.1em] uppercase disabled:opacity-50 disabled:cursor-not-allowed"
+          class="btn btn-primary flex items-center gap-2 font-mono text-[11px] uppercase disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <svg v-if="favoritesStore.isImporting" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
@@ -616,7 +616,7 @@ async function importFromDeezer() {
         v-for="tab in tabs"
         :key="tab.id"
         @click="activeTab = tab.id as typeof activeTab"
-        class="px-3 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] border transition-colors flex items-center gap-2"
+        class="px-3 py-1.5 font-mono text-[10.5px] uppercase border transition-colors flex items-center gap-2"
         :class="activeTab === tab.id
           ? 'text-primary-400 border-primary-500/60 bg-primary-500/10'
           : 'text-foreground-muted border-line hover:text-foreground hover:border-line-strong'"
@@ -628,7 +628,7 @@ async function importFromDeezer() {
         </svg>
         <span
           v-else-if="tab.count() > 0"
-          class="text-[9.5px]"
+          class="text-[10px]"
           :class="activeTab === tab.id ? 'text-primary-500/80' : 'text-foreground-muted'"
         >
           {{ tab.count() }}
@@ -641,7 +641,7 @@ async function importFromDeezer() {
       <svg class="w-4 h-4 text-foreground-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
       </svg>
-      <select
+      <select :aria-label="t('listControls.sortBy')"
         v-model="sortOrder"
         class="text-sm bg-background-secondary text-foreground px-3 py-1.5 border border-line focus:border-primary-500/50 outline-none"
       >
@@ -712,7 +712,7 @@ async function importFromDeezer() {
           <!-- Sync status badge — overlays the card top-right -->
           <span
             v-if="getArtistSyncStatus(artist.id) !== 'none'"
-            class="absolute top-2 right-2 px-1.5 py-0.5 font-mono text-[10px] tracking-[0.08em] uppercase border backdrop-blur-sm pointer-events-none flex items-center gap-1"
+            class="absolute top-2 right-2 px-1.5 py-0.5 font-mono text-[10px] uppercase border backdrop-blur-sm pointer-events-none flex items-center gap-1"
             :class="{
               'bg-background-main/90 text-foreground border-line-strong': getArtistSyncStatus(artist.id) === 'syncing',
               'bg-foreground/90 text-background-main border-foreground': getArtistSyncStatus(artist.id) === 'success',
@@ -754,7 +754,7 @@ async function importFromDeezer() {
           <button
             @click="toggleSyncArtist(artist)"
             :disabled="artistSyncStore.isLoading"
-            class="w-full px-2 py-1 font-mono text-[10px] tracking-[0.1em] uppercase border transition-colors group"
+            class="w-full px-2 py-1 font-mono text-[10px] uppercase border transition-colors group"
             :class="getArtistSyncStatus(artist.id) === 'none'
               ? 'bg-hover text-foreground-muted border-line-strong hover:bg-hover'
               : 'bg-background-main/60 text-foreground-muted border-line hover:bg-primary-500/20 hover:text-primary-400 hover:border-primary-500/30'"
@@ -807,7 +807,7 @@ async function importFromDeezer() {
           <!-- Sync status badge — overlays the card top-right -->
           <span
             v-if="getSyncStatus(playlist.id) !== 'none'"
-            class="absolute top-2 right-2 px-1.5 py-0.5 font-mono text-[10px] tracking-[0.08em] uppercase border backdrop-blur-sm pointer-events-none flex items-center gap-1"
+            class="absolute top-2 right-2 px-1.5 py-0.5 font-mono text-[10px] uppercase border backdrop-blur-sm pointer-events-none flex items-center gap-1"
             :class="{
               'bg-background-main/90 text-foreground border-line-strong': getSyncStatus(playlist.id) === 'syncing',
               'bg-foreground/90 text-background-main border-foreground': getSyncStatus(playlist.id) === 'success',
@@ -849,7 +849,7 @@ async function importFromDeezer() {
           <button
             @click="toggleSyncPlaylist(playlist)"
             :disabled="syncStore.isLoading"
-            class="w-full px-2 py-1 font-mono text-[10px] tracking-[0.1em] uppercase border transition-colors group"
+            class="w-full px-2 py-1 font-mono text-[10px] uppercase border transition-colors group"
             :class="getSyncStatus(playlist.id) === 'none'
               ? 'bg-hover text-foreground-muted border-line-strong hover:bg-hover'
               : 'bg-background-main/60 text-foreground-muted border-line hover:bg-primary-500/20 hover:text-primary-400 hover:border-primary-500/30'"
@@ -876,7 +876,7 @@ async function importFromDeezer() {
       <transition name="fade">
         <div v-if="showPinModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60" @click.self="showPinModal = false">
           <div class="bg-background-secondary border border-line p-6 w-full max-w-md mx-4 shadow-xl">
-            <h2 class="font-display text-[15px] uppercase tracking-[0.06em] mb-1">
+            <h2 class="font-display text-[15px] uppercase mb-1">
               {{ t('sync.pinModeTitle') }}<span v-if="pinModalName"> — {{ pinModalName }}</span>
             </h2>
             <p class="text-sm text-foreground-muted mb-4">
@@ -927,14 +927,14 @@ async function importFromDeezer() {
             <div class="flex justify-end gap-2 mt-6">
               <button
                 @click="showPinModal = false"
-                class="px-4 py-2 font-mono text-[10.5px] tracking-[0.1em] uppercase border border-line text-foreground-muted hover:text-foreground hover:border-line-strong transition-colors"
+                class="px-4 py-2 font-mono text-[10.5px] uppercase border border-line text-foreground-muted hover:text-foreground hover:border-line-strong transition-colors"
               >
                 {{ t('common.cancel') }}
               </button>
               <button
                 @click="confirmPinMode"
                 :disabled="pinModalMode === 'date-threshold' && !pinModalDate"
-                class="px-4 py-2 font-mono text-[11px] tracking-[0.1em] uppercase border bg-hover text-foreground-muted border-line-strong hover:bg-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                class="px-4 py-2 font-mono text-[11px] uppercase border bg-hover text-foreground-muted border-line-strong hover:bg-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 {{ t('sync.pinModeConfirm') }}
               </button>

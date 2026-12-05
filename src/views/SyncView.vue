@@ -250,7 +250,7 @@ async function detectUrl() {
   const url = playlistUrl.value.trim()
 
   // Spotify direct URL
-  const spotifyMatch = url.match(/open\.spotify\.com\/playlist\/([a-zA-Z0-9]+)/)
+  const spotifyMatch = url.match(/open\.spotify\.com\/(?:intl-[a-z0-9-]+\/)?(?:embed\/)?playlist\/([a-zA-Z0-9]+)/)
   if (spotifyMatch) {
     detectedSource.value = 'spotify'
     detectedId.value = spotifyMatch[1]
@@ -387,14 +387,14 @@ function getScheduleLabel(schedule: SyncSchedule): string {
     <!-- Header -->
     <div class="flex items-center justify-between">
       <div>
-        <h1 class="font-display uppercase text-[22px] tracking-[0.02em]">{{ t('sync.title') }}</h1>
+        <h1 class="font-display uppercase text-[22px]">{{ t('sync.title') }}</h1>
         <p class="text-foreground-muted text-sm mt-1">{{ t('sync.subtitle') }}</p>
       </div>
       <div class="flex gap-2">
         <button
           v-if="syncStore.playlists.length > 0"
           @click="syncStore.syncAll()"
-          class="flex items-center gap-2 px-3 py-2 font-mono text-[10.5px] tracking-[0.12em] uppercase border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors"
+          class="flex items-center gap-2 px-3 py-2 font-mono text-[10.5px] uppercase border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors"
         >
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -403,7 +403,7 @@ function getScheduleLabel(schedule: SyncSchedule): string {
         </button>
         <button
           @click="showAddModal = true"
-          class="btn btn-primary flex items-center gap-2 font-mono text-[11px] tracking-[0.1em] uppercase"
+          class="btn btn-primary flex items-center gap-2 font-mono text-[11px] uppercase"
         >
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -418,11 +418,11 @@ function getScheduleLabel(schedule: SyncSchedule): string {
       <svg class="w-16 h-16 mx-auto text-foreground-muted mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
       </svg>
-      <h3 class="font-display text-[15px] uppercase tracking-[0.04em] mb-2">{{ t('sync.noPlaylists') }}</h3>
+      <h3 class="font-display text-[15px] uppercase mb-2">{{ t('sync.noPlaylists') }}</h3>
       <p class="text-foreground-muted mb-4">{{ t('sync.noPlaylistsHint') }}</p>
       <button
         @click="showAddModal = true"
-        class="btn btn-primary font-mono text-[11px] tracking-[0.1em] uppercase"
+        class="btn btn-primary font-mono text-[11px] uppercase"
       >
         {{ t('sync.addFirstPlaylist') }}
       </button>
@@ -430,7 +430,7 @@ function getScheduleLabel(schedule: SyncSchedule): string {
 
     <!-- Sort & filter controls (playlists) — #90 -->
     <div v-if="syncStore.playlists.length > 1" class="flex flex-wrap items-center gap-2">
-      <input
+      <input :aria-label="t('sync.filterPlaceholder')"
         v-model="playlistFilter"
         class="flex-1 min-w-[160px] px-3 py-2 bg-background-main text-sm border border-line focus:border-primary-500/50 outline-none"
         :placeholder="t('sync.filterPlaceholder')"
@@ -474,7 +474,7 @@ function getScheduleLabel(schedule: SyncSchedule): string {
             <h3 class="font-medium truncate">{{ playlist.sourcePlaylistName }}</h3>
             <span
               v-if="playlist.lastSyncStatus"
-              class="px-1.5 py-0.5 font-mono text-[10px] tracking-[0.08em] uppercase border"
+              class="px-1.5 py-0.5 font-mono text-[10px] uppercase border"
               :class="{
                 'bg-hover text-foreground border-line-strong': playlist.lastSyncStatus === 'success',
                 'bg-primary-500/10 text-primary-400 border-primary-500/40': playlist.lastSyncStatus === 'partial',
@@ -535,7 +535,7 @@ function getScheduleLabel(schedule: SyncSchedule): string {
             </div>
             <button
               @click="syncStore.removePlaylist(playlist.id)"
-              class="px-2 py-1 font-mono text-[9.5px] tracking-[0.1em] uppercase bg-primary-500/10 text-primary-400 hover:bg-primary-500/10 transition-colors flex-shrink-0"
+              class="px-2 py-1 font-mono text-[10px] uppercase bg-primary-500/10 text-primary-400 hover:bg-primary-500/10 transition-colors flex-shrink-0"
             >
               {{ t('sync.remove') }}
             </button>
@@ -628,10 +628,10 @@ function getScheduleLabel(schedule: SyncSchedule): string {
     <!-- Synced Artists Section (U1 layout: appended below the playlist list) -->
     <div v-if="artistSyncStore.artists.length > 0" class="space-y-3 pt-4 border-t border-line">
       <div class="flex items-center justify-between">
-        <h2 class="font-display text-[15px] uppercase tracking-[0.06em]">{{ t('sync.syncedArtistsTitle') }}</h2>
+        <h2 class="font-display text-[15px] uppercase">{{ t('sync.syncedArtistsTitle') }}</h2>
         <button
           @click="artistSyncStore.syncAll()"
-          class="flex items-center gap-2 px-3 py-1.5 font-mono text-[10px] tracking-[0.12em] uppercase border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors"
+          class="flex items-center gap-2 px-3 py-1.5 font-mono text-[10px] uppercase border border-line text-foreground-muted hover:text-primary-400 hover:border-primary-500/50 transition-colors"
         >
           <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -642,7 +642,7 @@ function getScheduleLabel(schedule: SyncSchedule): string {
 
       <!-- Sort & filter controls (artists) — #90 -->
       <div v-if="artistSyncStore.artists.length > 1" class="flex flex-wrap items-center gap-2">
-        <input
+        <input :aria-label="t('sync.filterPlaceholder')"
           v-model="artistFilter"
           class="flex-1 min-w-[160px] px-3 py-2 bg-background-main text-sm border border-line focus:border-primary-500/50 outline-none"
           :placeholder="t('sync.filterPlaceholder')"
@@ -685,7 +685,7 @@ function getScheduleLabel(schedule: SyncSchedule): string {
               <h3 class="font-medium truncate">{{ artist.sourceArtistName }}</h3>
               <span
                 v-if="artist.lastSyncStatus"
-                class="px-1.5 py-0.5 font-mono text-[10px] tracking-[0.08em] uppercase border"
+                class="px-1.5 py-0.5 font-mono text-[10px] uppercase border"
                 :class="{
                   'bg-hover text-foreground border-line-strong': artist.lastSyncStatus === 'success',
                   'bg-primary-500/10 text-primary-400 border-primary-500/40': artist.lastSyncStatus === 'partial',
@@ -694,7 +694,7 @@ function getScheduleLabel(schedule: SyncSchedule): string {
               >
                 {{ artist.lastSyncStatus }}
               </span>
-              <span class="px-1.5 py-0.5 font-mono text-[10px] tracking-[0.08em] uppercase border bg-background-main/60 text-foreground-muted border-line">
+              <span class="px-1.5 py-0.5 font-mono text-[10px] uppercase border bg-background-main/60 text-foreground-muted border-line">
                 {{ artist.firstSyncMode }}
               </span>
             </div>
@@ -740,7 +740,7 @@ function getScheduleLabel(schedule: SyncSchedule): string {
               </div>
               <button
                 @click="artistSyncStore.removeArtist(artist.id)"
-                class="px-2 py-1 font-mono text-[9.5px] tracking-[0.1em] uppercase bg-primary-500/10 text-primary-400 hover:bg-primary-500/10 transition-colors flex-shrink-0"
+                class="px-2 py-1 font-mono text-[10px] uppercase bg-primary-500/10 text-primary-400 hover:bg-primary-500/10 transition-colors flex-shrink-0"
               >
                 {{ t('sync.remove') }}
               </button>
@@ -831,13 +831,13 @@ function getScheduleLabel(schedule: SyncSchedule): string {
       <transition name="fade">
         <div v-if="showAddModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60" @click.self="showAddModal = false">
           <div class="bg-background-secondary border border-line p-6 w-full max-w-md mx-4 shadow-xl">
-            <h2 class="font-display text-[15px] uppercase tracking-[0.06em] mb-4">{{ t('sync.addPlaylist') }}</h2>
+            <h2 class="font-display text-[15px] uppercase mb-4">{{ t('sync.addPlaylist') }}</h2>
 
             <div class="space-y-4">
               <!-- URL Input -->
               <div>
-                <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-1.5">{{ t('sync.playlistUrl') }}</label>
-                <input
+                <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-1.5">{{ t('sync.playlistUrl') }}</label>
+                <input :aria-label="t('sync.playlistUrl')"
                   v-model="playlistUrl"
                   @input="detectUrl"
                   class="w-full px-3 py-2 bg-background-main font-mono text-[13px] border border-line focus:border-primary-500/50 outline-none"
@@ -858,8 +858,8 @@ function getScheduleLabel(schedule: SyncSchedule): string {
 
               <!-- Name -->
               <div>
-                <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-1.5">{{ t('sync.playlistName') }}</label>
-                <input
+                <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-1.5">{{ t('sync.playlistName') }}</label>
+                <input :aria-label="t('sync.playlistName')"
                   v-model="playlistName"
                   class="w-full px-3 py-2 bg-background-main text-sm border border-line focus:border-primary-500/50 outline-none"
                   :placeholder="t('sync.namePlaceholder')"
@@ -868,8 +868,8 @@ function getScheduleLabel(schedule: SyncSchedule): string {
 
               <!-- Schedule -->
               <div>
-                <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-1.5">{{ t('sync.schedule') }}</label>
-                <select
+                <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-1.5">{{ t('sync.schedule') }}</label>
+                <select :aria-label="t('sync.schedule')"
                   v-model="playlistSchedule"
                   class="w-full px-3 py-2 bg-background-main text-sm border border-line focus:border-primary-500/50 outline-none"
                 >
@@ -881,14 +881,14 @@ function getScheduleLabel(schedule: SyncSchedule): string {
             <div class="flex justify-end gap-2 mt-6">
               <button
                 @click="showAddModal = false"
-                class="px-4 py-2 font-mono text-[10.5px] tracking-[0.1em] uppercase text-foreground-muted hover:text-foreground transition-colors"
+                class="px-4 py-2 font-mono text-[10.5px] uppercase text-foreground-muted hover:text-foreground transition-colors"
               >
                 {{ t('common.cancel') }}
               </button>
               <button
                 @click="addPlaylist"
                 :disabled="!detectedSource || addLoading || resolving"
-                class="btn btn-primary font-mono text-[11px] tracking-[0.1em] uppercase disabled:opacity-50 disabled:cursor-not-allowed"
+                class="btn btn-primary font-mono text-[11px] uppercase disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span v-if="addLoading">{{ t('sync.adding') }}...</span>
                 <span v-else>{{ t('sync.add') }}</span>
@@ -904,14 +904,14 @@ function getScheduleLabel(schedule: SyncSchedule): string {
       <transition name="fade">
         <div v-if="showEditModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60" @click.self="closeEditModal">
           <div class="bg-background-secondary border border-line p-6 w-full max-w-md mx-4 shadow-xl">
-            <h2 class="font-display text-[15px] uppercase tracking-[0.06em] mb-4">
+            <h2 class="font-display text-[15px] uppercase mb-4">
               {{ editingType === 'playlist' ? t('sync.editPlaylist') : t('sync.editArtist') }}
             </h2>
 
             <div class="space-y-4">
               <div>
-                <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-1.5">{{ t('sync.editName') }}</label>
-                <input
+                <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-1.5">{{ t('sync.editName') }}</label>
+                <input :aria-label="t('sync.editName')"
                   v-model="editName"
                   class="w-full px-3 py-2 bg-background-main text-sm border border-line focus:border-primary-500/50 outline-none"
                   :placeholder="t('sync.namePlaceholder')"
@@ -920,8 +920,8 @@ function getScheduleLabel(schedule: SyncSchedule): string {
               </div>
 
               <div>
-                <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-1.5">{{ t('sync.schedule') }}</label>
-                <select
+                <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-1.5">{{ t('sync.schedule') }}</label>
+                <select :aria-label="t('sync.schedule')"
                   v-model="editSchedule"
                   class="w-full px-3 py-2 bg-background-main text-sm border border-line focus:border-primary-500/50 outline-none"
                 >
@@ -930,8 +930,8 @@ function getScheduleLabel(schedule: SyncSchedule): string {
               </div>
 
               <div>
-                <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-1.5">{{ t('sync.editDownloadPath') }}</label>
-                <input
+                <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-1.5">{{ t('sync.editDownloadPath') }}</label>
+                <input :aria-label="t('sync.editDownloadPath')"
                   v-model="editDownloadPath"
                   class="w-full px-3 py-2 bg-background-main font-mono text-[13px] border border-line focus:border-primary-500/50 outline-none"
                   :placeholder="settingsStore.settings.downloadPath || t('sync.editDownloadPathPlaceholder')"
@@ -939,8 +939,8 @@ function getScheduleLabel(schedule: SyncSchedule): string {
               </div>
 
               <div v-if="editingType === 'artist'">
-                <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-1.5">{{ t('sync.editFirstSyncMode') }}</label>
-                <select
+                <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-1.5">{{ t('sync.editFirstSyncMode') }}</label>
+                <select :aria-label="t('sync.editFirstSyncMode')"
                   v-model="editFirstSyncMode"
                   class="w-full px-3 py-2 bg-background-main text-sm border border-line focus:border-primary-500/50 outline-none"
                 >
@@ -952,7 +952,7 @@ function getScheduleLabel(schedule: SyncSchedule): string {
                    DEFAULT_ARTIST_FILTERS in the engine; per-entry overrides
                    persist via the existing PUT /api/sync/artists endpoint. -->
               <div v-if="editingType === 'artist'">
-                <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-1.5">{{ t('sync.editReleaseTypes') }}</label>
+                <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-1.5">{{ t('sync.editReleaseTypes') }}</label>
                 <div class="grid grid-cols-2 gap-x-3 gap-y-2 mt-1">
                   <label class="flex items-center gap-2 text-sm">
                     <input type="checkbox" v-model="editFilterAlbums" class="accent-primary-500" />
@@ -978,8 +978,8 @@ function getScheduleLabel(schedule: SyncSchedule): string {
               </div>
 
               <div v-if="editingType === 'artist'">
-                <label class="block font-mono text-[9.5px] tracking-[0.2em] uppercase text-foreground-muted mb-1.5">{{ t('sync.editMinReleaseDate') }}</label>
-                <input
+                <label class="block font-mono text-[10px] uppercase text-foreground-muted mb-1.5">{{ t('sync.editMinReleaseDate') }}</label>
+                <input :aria-label="t('sync.editMinReleaseDate')"
                   v-model="editFilterMinDate"
                   type="date"
                   class="w-full px-3 py-2 bg-background-main text-sm border border-line focus:border-primary-500/50 outline-none"
@@ -994,14 +994,14 @@ function getScheduleLabel(schedule: SyncSchedule): string {
             <div class="flex justify-end gap-2 mt-6">
               <button
                 @click="closeEditModal"
-                class="px-4 py-2 font-mono text-[10.5px] tracking-[0.1em] uppercase text-foreground-muted hover:text-foreground transition-colors"
+                class="px-4 py-2 font-mono text-[10.5px] uppercase text-foreground-muted hover:text-foreground transition-colors"
               >
                 {{ t('common.cancel') }}
               </button>
               <button
                 @click="saveEdit"
                 :disabled="!isEditNameValid || editSaving"
-                class="btn btn-primary font-mono text-[11px] tracking-[0.1em] uppercase disabled:opacity-50 disabled:cursor-not-allowed"
+                class="btn btn-primary font-mono text-[11px] uppercase disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span v-if="editSaving">{{ t('sync.saving') }}...</span>
                 <span v-else>{{ t('sync.saveChanges') }}</span>

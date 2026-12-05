@@ -46,18 +46,18 @@ const manualNote = computed(() => {
             </p>
             <p v-if="manualNote" class="text-sm text-primary-400">{{ manualNote }}</p>
             <div v-if="notes">
-              <p class="text-xs uppercase tracking-wide text-foreground-muted mb-1">{{ t('updates.whatsNew') }}</p>
+              <p class="text-xs uppercase text-foreground-muted mb-1">{{ t('updates.whatsNew') }}</p>
               <div class="max-h-56 overflow-y-auto text-sm text-foreground whitespace-pre-wrap border border-line rounded-[16px] p-3">{{ notes }}</div>
             </div>
           </div>
-          <div class="px-6 py-4 flex flex-wrap items-center justify-end gap-3 border-t border-line">
-            <button class="mr-auto h-10 px-3 font-mono text-[11px] uppercase text-foreground-muted hover:text-foreground transition-colors" @click="updateStore.skip()">
+          <div class="px-6 py-4 flex items-center justify-end gap-2 border-t border-line">
+            <button class="mr-auto h-11 px-2 whitespace-nowrap font-mono text-[11px] uppercase text-foreground-muted hover:text-foreground transition-colors" @click="updateStore.skip()">
               {{ t('updates.skip') }}
             </button>
-            <button class="h-10 px-5 rounded-full border border-line-strong font-mono text-[11px] uppercase text-foreground hover:bg-hover transition-colors" @click="updateStore.later()">
+            <button class="h-11 px-4 whitespace-nowrap rounded-full border border-line-strong font-mono text-[11px] uppercase text-foreground hover:bg-hover transition-colors" @click="updateStore.later()">
               {{ t('updates.later') }}
             </button>
-            <button class="h-10 px-5 rounded-full bg-primary-500 text-white font-mono text-[11px] uppercase hover:bg-primary-600 transition-colors" @click="updateStore.updateNow()">
+            <button class="h-11 px-4 whitespace-nowrap rounded-full bg-primary-500 text-white font-mono text-[11px] uppercase hover:bg-primary-600 transition-colors" @click="updateStore.updateNow()">
               {{ status.manualReason ? t('updates.downloadUpdate') : t('updates.updateNow') }}
             </button>
           </div>
@@ -73,7 +73,7 @@ const manualNote = computed(() => {
             </div>
           </div>
           <div class="px-6 py-4 flex justify-end border-t border-line">
-            <button class="h-10 px-5 rounded-full border border-line-strong font-mono text-[11px] uppercase text-foreground hover:bg-hover transition-colors" @click="updateStore.dialogOpen = false">
+            <button class="h-11 px-4 whitespace-nowrap rounded-full border border-line-strong font-mono text-[11px] uppercase text-foreground hover:bg-hover transition-colors" @click="updateStore.dialogOpen = false">
               {{ t('updates.hide') }}
             </button>
           </div>
@@ -87,10 +87,10 @@ const manualNote = computed(() => {
             <p v-if="status.busy" class="text-sm text-primary-400">{{ t('updates.busyWarning') }}</p>
           </div>
           <div class="px-6 py-4 flex justify-end gap-3 border-t border-line">
-            <button class="h-10 px-5 rounded-full border border-line-strong font-mono text-[11px] uppercase text-foreground hover:bg-hover transition-colors" @click="updateStore.restartLater()">
+            <button class="h-11 px-4 whitespace-nowrap rounded-full border border-line-strong font-mono text-[11px] uppercase text-foreground hover:bg-hover transition-colors" @click="updateStore.restartLater()">
               {{ t('updates.restartLater') }}
             </button>
-            <button class="h-10 px-5 rounded-full bg-primary-500 text-white font-mono text-[11px] uppercase hover:bg-primary-600 transition-colors" @click="updateStore.updateNow()">
+            <button class="h-11 px-4 whitespace-nowrap rounded-full bg-primary-500 text-white font-mono text-[11px] uppercase hover:bg-primary-600 transition-colors" @click="updateStore.updateNow()">
               {{ status.opensInstaller ? t('updates.openInstaller') : t('updates.restartNow') }}
             </button>
           </div>

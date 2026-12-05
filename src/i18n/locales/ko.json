@@ -204,7 +204,8 @@
     "topArtistsIn": "{country}의 인기 아티스트 {count}개",
     "topPlaylistsIn": "{country}의 인기 플레이리스트 {count}개",
     "noChartData": "이용 가능한 차트 데이터가 없습니다",
-    "worldwide": "전 세계"
+    "worldwide": "전 세계",
+    "in": "Most played in {country}"
   },
   "favorites": {
     "title": "즐겨찾기",
@@ -831,7 +832,8 @@
     "removeFromFavorites": "즐겨찾기에서 제거",
     "download": "다운로드",
     "inQueue": "이미 다운로드 대기열에 있음",
-    "alreadyDownloaded": "이미 다운로드됨"
+    "alreadyDownloaded": "이미 다운로드됨",
+    "explicit": "Explicit"
   },
   "albumView": {
     "downloadAlbum": "앨범 다운로드",
@@ -844,7 +846,13 @@
     "tracksCount": "{count}곡, {duration}",
     "downloading": "다운로드 중...",
     "inQueue": "이미 대기열에 있음",
-    "alreadyDownloaded": "이미 다운로드됨"
+    "alreadyDownloaded": "이미 다운로드됨",
+    "types": {
+      "album": "Album",
+      "ep": "EP",
+      "single": "Single",
+      "compilation": "Compilation"
+    }
   },
   "artistView": {
     "downloadTopTracks": "인기 트랙 다운로드",
@@ -884,7 +892,8 @@
     "downloading": "다운로드 중...",
     "inQueue": "이미 대기열에 있음",
     "alreadyDownloaded": "이미 다운로드됨",
-    "loadingTracks": "트랙 로딩 중..."
+    "loadingTracks": "트랙 로딩 중...",
+    "diff": "{existing} already downloaded · {n} new"
   },
   "downloadPanel": {
     "downloads": "다운로드",
@@ -1207,7 +1216,8 @@
     "loading": "로딩 중",
     "minimizeWindow": "창 최소화",
     "maximizeWindow": "창 최대화",
-    "closeWindow": "창 닫기"
+    "closeWindow": "창 닫기",
+    "skipToContent": "Skip to content"
   },
   "newReleases": {
     "title": "신규 발매",
@@ -1636,7 +1646,8 @@
     "signUp": "Create account",
     "creating": "Creating…",
     "haveAccount": "I already have an account",
-    "createAccount": "Create account"
+    "createAccount": "Create account",
+    "lockedBodyNoPlan": "This module is not part of your current plan. Ask the administrator to enable it, then check again."
   },
   "onboarding": {
     "steps": {

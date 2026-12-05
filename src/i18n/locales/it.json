@@ -204,7 +204,8 @@
     "topArtistsIn": "Top {count} artisti in {country}",
     "topPlaylistsIn": "Top {count} playlist in {country}",
     "noChartData": "Nessun dato di classifica disponibile",
-    "worldwide": "Mondiale"
+    "worldwide": "Mondiale",
+    "in": "Most played in {country}"
   },
   "favorites": {
     "title": "Preferiti",
@@ -831,7 +832,8 @@
     "removeFromFavorites": "Rimuovi dai preferiti",
     "download": "Scarica",
     "inQueue": "Già in coda di download",
-    "alreadyDownloaded": "Già scaricato"
+    "alreadyDownloaded": "Già scaricato",
+    "explicit": "Explicit"
   },
   "albumView": {
     "downloadAlbum": "Scarica album",
@@ -844,7 +846,13 @@
     "tracksCount": "{count} brani, {duration}",
     "downloading": "Download in corso...",
     "inQueue": "Già in coda",
-    "alreadyDownloaded": "Già scaricato"
+    "alreadyDownloaded": "Già scaricato",
+    "types": {
+      "album": "Album",
+      "ep": "EP",
+      "single": "Single",
+      "compilation": "Compilation"
+    }
   },
   "artistView": {
     "downloadTopTracks": "Scarica brani top",
@@ -884,7 +892,8 @@
     "downloading": "Download in corso...",
     "inQueue": "Già in coda",
     "alreadyDownloaded": "Già scaricato",
-    "loadingTracks": "Caricamento brani..."
+    "loadingTracks": "Caricamento brani...",
+    "diff": "{existing} already downloaded · {n} new"
   },
   "downloadPanel": {
     "downloads": "Download",
@@ -1207,7 +1216,8 @@
     "loading": "Caricamento",
     "minimizeWindow": "Riduci a icona la finestra",
     "maximizeWindow": "Ingrandisci la finestra",
-    "closeWindow": "Chiudi finestra"
+    "closeWindow": "Chiudi finestra",
+    "skipToContent": "Skip to content"
   },
   "newReleases": {
     "title": "Nuove uscite",
@@ -1636,7 +1646,8 @@
     "signUp": "Create account",
     "creating": "Creating…",
     "haveAccount": "I already have an account",
-    "createAccount": "Create account"
+    "createAccount": "Create account",
+    "lockedBodyNoPlan": "This module is not part of your current plan. Ask the administrator to enable it, then check again."
   },
   "onboarding": {
     "steps": {

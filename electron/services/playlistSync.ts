@@ -1,9 +1,10 @@
+import { readSpotify, matchTrack } from './playlistImport'
+import type { SourceTrack } from './importTypes'
 import { EventEmitter } from 'events'
 import { app } from 'electron'
 import { join, dirname } from 'path'
 import { readFile, writeFile, mkdir, rename } from 'fs/promises'
-import { spotifyAPI, describeSpotifyError } from './spotifyAPI'
-import { spotifyConverter } from './spotifyConverter'
+import { describeSpotifyError } from './spotifyAPI'
 import { deezerAuth } from './deezerAuth'
 import { downloader, type DownloadOptions, type FolderSettings, type TrackTemplates, type MetadataSettings } from './downloader'
 import { fetchDeezerPublicJson } from './deezerPublicApi'
@@ -156,6 +157,11 @@ export async function runPool<T, R>(
   })
   await Promise.all(pulls)
   return results
+}
+
+/** Stable id for a Spotify song: its Spotify id, or artist and title when the page gives none. */
+function spotifyTrackKey(t: SourceTrack): string {
+  return t.sourceId || `${t.artist}|${t.title}`.toLowerCase()
 }
 
 class PlaylistSyncEngine extends EventEmitter {
@@ -569,24 +575,17 @@ class PlaylistSyncEngine extends EventEmitter {
       let trackMap = new Map<string, { title: string; artist: string }>()
       let playlistCoverUrl = ''
 
+      // Spotify songs of this run (public player page, or the API when its keys can read it).
+      let spotifyTracks: SourceTrack[] = []
       if (playlist.source === 'spotify') {
-        console.log(`[PlaylistSync] Spotify credentials available: ${spotifyAPI.hasCredentials()}`)
-        if (!spotifyAPI.hasCredentials()) {
-          throw new Error('Spotify credentials not configured. Go to Settings > Spotify and click Test Connection.')
-        }
-        console.log(`[PlaylistSync] Fetching Spotify playlist ${playlist.sourcePlaylistId}...`)
-        const spotifyPlaylist = await spotifyAPI.getPlaylist(playlist.sourcePlaylistId)
-        playlistCoverUrl = spotifyPlaylist.images?.[0]?.url || ''
-        const tracks = spotifyPlaylist.tracks.items
-          .filter(item => item.track)
-          .map(item => item.track)
-
-        for (const track of tracks) {
-          currentTrackIds.push(track.id)
-          trackMap.set(track.id, {
-            title: track.name,
-            artist: track.artists.map(a => a.name).join(', ')
-          })
+        console.log(`[PlaylistSync] Reading Spotify playlist ${playlist.sourcePlaylistId}...`)
+        const src = await readSpotify(`https://open.spotify.com/playlist/${playlist.sourcePlaylistId}`)
+        playlistCoverUrl = src.cover || ''
+        spotifyTracks = src.tracks
+        for (const track of src.tracks) {
+          const key = spotifyTrackKey(track)
+          currentTrackIds.push(key)
+          trackMap.set(key, { title: track.title, artist: track.artist })
         }
       } else {
         // Deezer playlist
@@ -624,30 +623,24 @@ class PlaylistSyncEngine extends EventEmitter {
       const failed: SyncedPlaylist['failedTracks'] = []
 
       if (playlist.source === 'spotify' && newTrackIds.length > 0) {
-        // Get full Spotify track objects for conversion
-        const spotifyPlaylist = await spotifyAPI.getPlaylist(playlist.sourcePlaylistId)
-        const newSpotifyTracks = spotifyPlaylist.tracks.items
-          .filter(item => item.track && newTrackIds.includes(item.track.id))
-          .map(item => item.track)
-
-        const result = await spotifyConverter.convertPlaylist({
-          tracks: { items: newSpotifyTracks.map(t => ({ track: t })), total: newSpotifyTracks.length }
-        } as any)
-
-        for (const match of result.matched) {
-          if (match.deezerTrack) {
-            deezerTrackIds.push(match.deezerTrack.id)
-            // Map back to Spotify ID so we can mark it as known
-            deezerToSourceId.set(match.deezerTrack.id, match.spotifyTrack?.id || String(match.deezerTrack.id))
+        const wanted = new Set(newTrackIds)
+        const fresh = spotifyTracks.filter(t => wanted.has(spotifyTrackKey(t)))
+        let done = 0
+        for (const t of fresh) {
+          const key = spotifyTrackKey(t)
+          try {
+            const m = await matchTrack(t)
+            const dz: any = m.deezer
+            if (dz?.id) {
+              deezerTrackIds.push(dz.id)
+              deezerToSourceId.set(dz.id, key)
+            } else {
+              failed.push({ sourceTrackId: key, title: t.title, artist: t.artist, error: 'No Deezer match found' })
+            }
+          } catch (e: any) {
+            failed.push({ sourceTrackId: key, title: t.title, artist: t.artist, error: e?.message || 'Match failed' })
           }
-        }
-        for (const unmatched of result.unmatched) {
-          failed.push({
-            sourceTrackId: unmatched.id,
-            title: unmatched.name,
-            artist: unmatched.artists.map(a => a.name).join(', '),
-            error: 'No Deezer match found'
-          })
+          this.emit('sync:progress', id, { current: ++done, total: fresh.length, phase: 'resolving' })
         }
       } else if (playlist.source === 'deezer') {
         deezerTrackIds = newTrackIds.map(id => parseInt(id, 10)).filter(id => !isNaN(id))

@@ -8,6 +8,8 @@ export type ImportService =
 export type LinkKind = 'track' | 'album' | 'playlist' | 'artist'
 
 export interface SourceTrack {
+  /** The track's id on the source service, when known (keeps sync diffs stable). */
+  sourceId?: string
   title: string
   artist: string
   album?: string

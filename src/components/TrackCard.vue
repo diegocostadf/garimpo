@@ -127,37 +127,38 @@ const contextMenuItems = computed(() => [
     :class="isPlaying ? 'bg-primary-500 text-white' : 'bg-surface hover:bg-hover'"
     @contextmenu="openMenu"
   >
-    <!-- Index / Play button -->
-    <div class="w-8 text-center">
-      <!-- Show stop button when this track is playing -->
+    <!-- Index / Play button: the number turns into play on hover or keyboard focus. -->
+    <div class="w-10 flex-none flex items-center justify-center">
       <button
         v-if="isPlaying"
+        type="button"
         @click="togglePlay"
-        class="flex items-center justify-center w-5 h-5 mx-auto text-primary-400 hover:text-primary-400"
+        class="w-11 h-11 -my-0.5 rounded-full flex items-center justify-center text-white hover:bg-white/15"
+        :aria-label="t('trackCard.stop')"
         :title="t('trackCard.stop')"
       >
-        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <rect x="6" y="6" width="12" height="12" rx="1" />
         </svg>
       </button>
-      <!-- Show index normally, play button on hover -->
-      <template v-else>
-        <span class="group-hover:hidden font-mono text-[12px] text-foreground-muted">{{ index || '' }}</span>
-        <!-- Shown unless Deezer has said there is no clip (preview === '').
-             Qobuz rows and Deezer rows from list endpoints carry no preview
-             field at all; the player resolves both on demand (#153). -->
-        <button
-          v-if="track.preview !== ''"
-          @click="togglePlay"
-          class="hidden group-hover:block text-foreground-muted"
-          :class="track.source === 'qobuz' ? 'hover:text-qobuz-400' : 'hover:text-primary-400'"
-          :title="t('trackCard.play')"
-        >
-          <svg class="w-5 h-5 mx-auto" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M8 5v14l11-7z" />
-          </svg>
-        </button>
-      </template>
+      <!-- Shown unless Deezer has said there is no clip (preview === '').
+           Qobuz rows and Deezer rows from list endpoints carry no preview
+           field at all; the player resolves both on demand (#153). -->
+      <button
+        v-else-if="track.preview !== ''"
+        type="button"
+        @click="togglePlay"
+        class="peer w-11 h-11 -my-0.5 rounded-full flex items-center justify-center text-foreground-muted focus-visible:text-foreground"
+        :class="track.source === 'qobuz' ? 'hover:text-qobuz-400' : 'hover:text-primary-400'"
+        :aria-label="`${t('trackCard.play')}: ${track.title}`"
+        :title="t('trackCard.play')"
+      >
+        <span class="group-hover:hidden font-mono text-[12px]" aria-hidden="true">{{ index || '' }}</span>
+        <svg class="w-5 h-5 hidden group-hover:block" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+      </button>
+      <span v-else class="font-mono text-[12px] text-foreground-muted">{{ index || '' }}</span>
     </div>
 
     <!-- Cover art -->
@@ -183,11 +184,11 @@ const contextMenuItems = computed(() => [
 
     <!-- Track info -->
     <div class="flex-1 min-w-0">
-      <p class="text-[14.5px] font-semibold truncate" :class="isPlaying ? 'text-primary-400' : (track.explicit_lyrics ? 'text-primary-400' : '')">
+      <p class="text-[14.5px] font-semibold truncate">
         {{ track.title }}
-        <span v-if="track.explicit_lyrics" class="font-mono text-[9px] border border-line text-foreground-muted px-1 ml-1 align-middle">E</span>
+        <span v-if="track.explicit_lyrics" class="font-mono text-[10px] border px-1 ml-1 align-middle" :class="isPlaying ? 'border-white/60 text-white' : 'border-line-strong text-foreground-muted'" :title="t('trackCard.explicit')" :aria-label="t('trackCard.explicit')">E</span>
       </p>
-      <div class="flex items-center gap-1 text-[12.5px] text-foreground-muted truncate">
+      <div class="flex items-center gap-1 text-[12.5px] truncate" :class="isPlaying ? 'text-white/85' : 'text-foreground-muted'">
         <span
           v-if="track.artist?.id != null"
           @click.stop="goToArtist"
@@ -215,14 +216,17 @@ const contextMenuItems = computed(() => [
     </div>
 
     <!-- Duration -->
-    <span class="font-mono text-[12px] text-foreground-muted w-12 text-right">{{ duration }}</span>
+    <span class="font-mono text-[12px] w-12 text-right" :class="isPlaying ? 'text-white/85' : 'text-foreground-muted'">{{ duration }}</span>
 
     <!-- Actions -->
     <div class="flex items-center gap-1.5">
       <button
         @click="toggleFavorite"
-        class="p-1.5 opacity-0 group-hover:opacity-100 hover:bg-hover transition-all"
+        type="button"
+        class="w-11 h-11 -my-0.5 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-hover transition-all"
+        :class="isFavorite ? 'opacity-100' : ''"
         :title="isFavorite ? t('trackCard.removeFromFavorites') : t('trackCard.addToFavorites')"
+        :aria-label="isFavorite ? t('trackCard.removeFromFavorites') : t('trackCard.addToFavorites')"
       >
         <svg
           class="w-4.5 h-4.5"
@@ -273,7 +277,7 @@ const contextMenuItems = computed(() => [
   color: rgb(var(--fg-default));
   border: 1px solid rgb(var(--line-strong));
   border-radius: 999px;
-  min-height: 36px;
+  min-height: 40px;
   padding: 0 14px;
   background: none;
   white-space: nowrap;

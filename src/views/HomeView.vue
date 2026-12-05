@@ -24,7 +24,7 @@ const greeting = computed(() => {
   const name = (authStore.user?.name || '').split(' ')[0]
   return name ? `${base}, ${name}` : base
 })
-// One box for both jobs: a link goes to the analyzer, anything else is a search.
+// One box for both jobs: links and words both go to the search, which converts links.
 const looksLikeLink = computed(() => /^(https?:\/\/|spotify:|www\.)|(deezer|spotify|qobuz|apple|youtube|tidal)\.[a-z]+\//i.test(searchQuery.value.trim()))
 const today = computed(() => {
   const d = new Date().toLocaleDateString(locale.value, { weekday: 'short', day: '2-digit', month: 'short' })
@@ -68,7 +68,7 @@ onMounted(() => {
 
 function handleSearch() {
   if (looksLikeLink.value) {
-    router.push({ path: '/analyzer', query: { url: searchQuery.value.trim() } })
+    router.push({ path: '/search', query: { q: searchQuery.value.trim() } })
     return
   }
   if (searchQuery.value.trim()) {
@@ -117,8 +117,8 @@ const contextMenuItems = computed(() => [
         class="flex-1 min-w-0 bg-transparent border-none outline-none text-[15px] text-foreground placeholder:text-foreground-muted"
         @contextmenu="openSearchMenu"
       />
-      <button type="submit" class="h-10 px-5 rounded-full bg-primary-500 text-white font-mono text-[12px] uppercase tracking-[0.12em] hover:bg-primary-600 transition-colors">
-        {{ looksLikeLink ? t('analyzer.analyze') : t('home.go') }}
+      <button type="submit" class="h-10 px-5 rounded-full bg-primary-500 text-white font-mono text-[12px] uppercase hover:bg-primary-600 transition-colors">
+        {{ t('home.go') }}
       </button>
     </form>
 

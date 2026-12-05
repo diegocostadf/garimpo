@@ -59,7 +59,7 @@ async function sendReset() {
           </li>
         </ul>
       </div>
-      <p class="font-mono text-[10px] uppercase text-foreground-muted">{{ t('account.privacy') }}</p>
+      <p class="text-sm text-foreground-muted">{{ t('account.privacy') }}</p>
       <div class="pointer-events-none absolute -right-24 -bottom-24 w-[420px] h-[420px] rounded-full border border-line" aria-hidden="true" />
       <div class="pointer-events-none absolute -right-8 -bottom-8 w-[260px] h-[260px] rounded-full border border-primary-500/40" aria-hidden="true" />
     </section>

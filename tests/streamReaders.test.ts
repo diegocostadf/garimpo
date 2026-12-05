@@ -32,8 +32,8 @@ describe('Spotify links', () => {
     expect(p.name).toBe('Top 50 Brasil')
     expect(p.cover).toBe('big.jpg')
     expect(p.tracks).toEqual([
-      { title: 'Envolver', artist: 'Anitta', album: undefined, durationMs: 193000 },
-      { title: 'Dai Dai', artist: 'Shakira', album: undefined, durationMs: 240000 }
+      { sourceId: '1', title: 'Envolver', artist: 'Anitta', album: undefined, durationMs: 193000 },
+      { sourceId: '2', title: 'Dai Dai', artist: 'Shakira', album: undefined, durationMs: 240000 }
     ])
   })
 

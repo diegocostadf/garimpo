@@ -204,7 +204,8 @@
     "topArtistsIn": "Top {count} artystów w: {country}",
     "topPlaylistsIn": "Top {count} playlist w: {country}",
     "noChartData": "Brak dostępnych danych rankingu",
-    "worldwide": "Cały świat"
+    "worldwide": "Cały świat",
+    "in": "Most played in {country}"
   },
   "favorites": {
     "title": "Ulubione",
@@ -831,7 +832,8 @@
     "removeFromFavorites": "Usuń z ulubionych",
     "download": "Pobierz",
     "inQueue": "Już w kolejce pobierania",
-    "alreadyDownloaded": "Już pobrano"
+    "alreadyDownloaded": "Już pobrano",
+    "explicit": "Explicit"
   },
   "albumView": {
     "downloadAlbum": "Pobierz album",
@@ -844,7 +846,13 @@
     "tracksCount": "{count} utworów, {duration}",
     "downloading": "Pobieranie...",
     "inQueue": "Już w kolejce",
-    "alreadyDownloaded": "Już pobrano"
+    "alreadyDownloaded": "Już pobrano",
+    "types": {
+      "album": "Album",
+      "ep": "EP",
+      "single": "Single",
+      "compilation": "Compilation"
+    }
   },
   "artistView": {
     "downloadTopTracks": "Pobierz najpopularniejsze",
@@ -884,7 +892,8 @@
     "downloading": "Pobieranie...",
     "inQueue": "Już w kolejce",
     "alreadyDownloaded": "Już pobrano",
-    "loadingTracks": "Wczytywanie utworów..."
+    "loadingTracks": "Wczytywanie utworów...",
+    "diff": "{existing} already downloaded · {n} new"
   },
   "downloadPanel": {
     "downloads": "Pobieranie",
@@ -1207,7 +1216,8 @@
     "loading": "Wczytywanie",
     "minimizeWindow": "Minimalizuj okno",
     "maximizeWindow": "Maksymalizuj okno",
-    "closeWindow": "Zamknij okno"
+    "closeWindow": "Zamknij okno",
+    "skipToContent": "Skip to content"
   },
   "newReleases": {
     "title": "Nowości",
@@ -1636,7 +1646,8 @@
     "signUp": "Create account",
     "creating": "Creating…",
     "haveAccount": "I already have an account",
-    "createAccount": "Create account"
+    "createAccount": "Create account",
+    "lockedBodyNoPlan": "This module is not part of your current plan. Ask the administrator to enable it, then check again."
   },
   "onboarding": {
     "steps": {

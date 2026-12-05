@@ -204,7 +204,8 @@
     "topArtistsIn": "{country} Top {count} 艺人",
     "topPlaylistsIn": "{country} Top {count} 播放列表",
     "noChartData": "暂无排行榜数据",
-    "worldwide": "全球"
+    "worldwide": "全球",
+    "in": "Most played in {country}"
   },
   "favorites": {
     "title": "收藏",
@@ -831,7 +832,8 @@
     "removeFromFavorites": "从收藏中移除",
     "download": "下载",
     "inQueue": "已在下载队列中",
-    "alreadyDownloaded": "已下载"
+    "alreadyDownloaded": "已下载",
+    "explicit": "Explicit"
   },
   "albumView": {
     "downloadAlbum": "下载专辑",
@@ -844,7 +846,13 @@
     "tracksCount": "{count} 首歌曲，{duration}",
     "downloading": "下载中...",
     "inQueue": "已在队列中",
-    "alreadyDownloaded": "已下载"
+    "alreadyDownloaded": "已下载",
+    "types": {
+      "album": "Album",
+      "ep": "EP",
+      "single": "Single",
+      "compilation": "Compilation"
+    }
   },
   "artistView": {
     "downloadTopTracks": "下载热门歌曲",
@@ -884,7 +892,8 @@
     "downloading": "下载中...",
     "inQueue": "已在队列中",
     "alreadyDownloaded": "已下载",
-    "loadingTracks": "正在加载歌曲..."
+    "loadingTracks": "正在加载歌曲...",
+    "diff": "{existing} already downloaded · {n} new"
   },
   "downloadPanel": {
     "downloads": "下载",
@@ -1207,7 +1216,8 @@
     "loading": "加载中",
     "minimizeWindow": "最小化窗口",
     "maximizeWindow": "最大化窗口",
-    "closeWindow": "关闭窗口"
+    "closeWindow": "关闭窗口",
+    "skipToContent": "Skip to content"
   },
   "newReleases": {
     "title": "新发行",
@@ -1636,7 +1646,8 @@
     "signUp": "Create account",
     "creating": "Creating…",
     "haveAccount": "I already have an account",
-    "createAccount": "Create account"
+    "createAccount": "Create account",
+    "lockedBodyNoPlan": "This module is not part of your current plan. Ask the administrator to enable it, then check again."
   },
   "onboarding": {
     "steps": {

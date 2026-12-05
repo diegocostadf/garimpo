@@ -72,21 +72,21 @@ const isActive = (path: string) => (path === '/' ? route.path === '/' : route.pa
     class="bg-background-secondary border-r border-line flex flex-col transition-all duration-300"
     :class="isSlim ? 'w-[76px]' : 'w-[232px]'"
   >
-    <router-link to="/" class="flex items-center gap-2.5 pt-5 pb-6" :class="isSlim ? 'justify-center' : 'px-5'" :aria-label="t('sidebar.appName')">
+    <router-link to="/" class="flex items-center gap-2.5 pt-5 pb-6 short:pt-3 short:pb-3" :class="isSlim ? 'justify-center' : 'px-5'" :aria-label="t('sidebar.appName')">
       <BrandMark class="w-8 h-8 flex-shrink-0" />
       <span v-if="!isSlim" class="font-display text-[22px] leading-none">{{ t('sidebar.appName') }}</span>
     </router-link>
 
-    <div class="flex-1 overflow-y-auto px-3 flex flex-col gap-5">
+    <div class="flex-1 overflow-y-auto px-3 flex flex-col gap-5 short:gap-2 nav-fade">
       <div v-for="group in numbered" :key="group.label" class="flex flex-col gap-0.5">
-        <span v-if="!isSlim" class="px-3 pb-1.5 font-mono text-[11px] uppercase text-foreground-muted">{{ group.label }}</span>
+        <span v-if="!isSlim" class="px-3 pb-1.5 short:pb-0.5 font-mono text-[11px] uppercase text-foreground-muted">{{ group.label }}</span>
         <router-link
           v-for="item in group.items"
           :key="item.path"
           :to="item.path"
           :aria-current="isActive(item.path) ? 'page' : undefined"
           :title="isSlim ? item.label : ''"
-          class="relative flex items-center gap-2.5 min-h-[40px] rounded-full text-sm transition-colors"
+          class="relative flex items-center gap-2.5 min-h-[40px] short:min-h-[34px] rounded-full text-sm transition-colors"
           :class="[
             isSlim ? 'justify-center' : 'px-3',
             isActive(item.path) ? 'bg-hover text-foreground font-semibold' : 'text-foreground-muted hover:text-foreground'
@@ -100,11 +100,11 @@ const isActive = (path: string) => (path === '/' ? route.path === '/' : route.pa
       </div>
     </div>
 
-    <div class="p-3 flex flex-col gap-2">
+    <div class="p-3 short:py-2 flex flex-col gap-2 short:gap-1.5">
       <router-link
         to="/settings"
         :aria-current="isActive('/settings') ? 'page' : undefined"
-        class="flex items-center gap-2.5 min-h-[40px] rounded-full text-sm transition-colors"
+        class="flex items-center gap-2.5 min-h-[40px] short:min-h-[34px] rounded-full text-sm transition-colors"
         :class="[isSlim ? 'justify-center' : 'px-3', isActive('/settings') ? 'bg-hover text-foreground font-semibold' : 'text-foreground-muted hover:text-foreground']"
         :title="isSlim ? t('nav.settings') : ''"
       >
@@ -116,7 +116,7 @@ const isActive = (path: string) => (path === '/' ? route.path === '/' : route.pa
         v-if="!isSlim"
         type="button"
         @click="authStore.isLoggedIn ? $router.push('/settings') : wizardStore.openDeezer()"
-        class="flex flex-col gap-2 p-3.5 rounded-[18px] bg-surface border border-line text-left hover:border-line-strong transition-colors"
+        class="flex flex-col gap-2 short:gap-1 p-3.5 short:p-2.5 rounded-[18px] bg-surface border border-line text-left hover:border-line-strong transition-colors"
       >
         <span v-if="account.state.mode === 'remote' && account.state.user" class="text-xs truncate pb-1 border-b border-line" :title="account.state.user.email">
           {{ account.state.user.email }} · <span class="font-mono uppercase text-[10px]" :class="account.state.offline ? 'text-foreground-muted' : 'text-primary-400'">{{ account.state.offline ? t('account.offline') : account.state.profile?.plan }}</span>

@@ -40,7 +40,7 @@ const scale = [100, 75, 50, 25, 0]
         <span
           v-for="n in scale"
           :key="n"
-          class="absolute -left-1 -translate-x-full translate-y-1/2 font-mono text-[9px] leading-none text-foreground-muted"
+          class="absolute -left-1 -translate-x-full translate-y-1/2 font-mono text-[10px] leading-none text-foreground-muted"
           :style="{ bottom: n + '%' }"
         >{{ n }}</span>
         <span class="slot absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-1.5 rounded-full" />

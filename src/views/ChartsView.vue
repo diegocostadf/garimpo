@@ -237,7 +237,7 @@ function getCountryFlag(code: string): string {
     <!-- Header with Country Selector -->
     <div class="flex items-center justify-between flex-wrap gap-4">
       <div class="flex items-center gap-4">
-        <h1 class="font-display uppercase text-[22px] tracking-[0.02em]">{{ t('charts.title') }}</h1>
+        <h1 class="font-display uppercase text-[22px]">{{ t('charts.title') }}</h1>
 
         <!-- Country Selector -->
         <div class="country-selector relative">
@@ -264,7 +264,7 @@ function getCountryFlag(code: string): string {
           >
             <!-- Search -->
             <div class="p-2 border-b border-line">
-              <input
+              <input :aria-label="t('charts.searchCountry')"
                 v-model="countrySearch"
                 type="text"
                 :placeholder="t('charts.searchCountry')"
@@ -297,7 +297,7 @@ function getCountryFlag(code: string): string {
       <button
         v-if="activeTab === 'tracks' && charts.tracks.length > 0 && authStore.isLoggedIn"
         @click="downloadChart"
-        class="btn btn-primary flex items-center gap-2 font-mono text-[11px] tracking-[0.1em] uppercase"
+        class="btn btn-primary flex items-center gap-2 font-mono text-[11px] uppercase"
       >
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -312,7 +312,7 @@ function getCountryFlag(code: string): string {
         v-for="tab in tabs"
         :key="tab.id"
         @click="changeTab(tab.id as typeof activeTab)"
-        class="flex items-center gap-2 px-3 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] border transition-colors"
+        class="flex items-center gap-2 px-3 py-1.5 font-mono text-[10.5px] uppercase border transition-colors"
         :class="activeTab === tab.id
           ? 'text-primary-400 border-primary-500/60 bg-primary-500/10'
           : 'text-foreground-muted border-line hover:text-foreground hover:border-line-strong'"
@@ -342,7 +342,7 @@ function getCountryFlag(code: string): string {
       <section v-if="activeTab === 'tracks'" class="space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-semibold">
-            {{ t('charts.topTracksIn', { country: countryName(selectedCountry), count: currentCount }) }}
+            {{ currentCount ? t('charts.topTracksIn', { country: countryName(selectedCountry), count: currentCount }) : t('charts.in', { country: countryName(selectedCountry) }) }}
           </h2>
         </div>
         <div class="space-y-1">
@@ -360,7 +360,7 @@ function getCountryFlag(code: string): string {
       <section v-if="activeTab === 'albums'" class="space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-semibold">
-            {{ t('charts.topAlbumsIn', { country: countryName(selectedCountry), count: currentCount }) }}
+            {{ currentCount ? t('charts.topAlbumsIn', { country: countryName(selectedCountry), count: currentCount }) : t('charts.in', { country: countryName(selectedCountry) }) }}
           </h2>
         </div>
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-4">
@@ -376,7 +376,7 @@ function getCountryFlag(code: string): string {
       <section v-if="activeTab === 'artists'" class="space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-semibold">
-            {{ t('charts.topArtistsIn', { country: countryName(selectedCountry), count: currentCount }) }}
+            {{ currentCount ? t('charts.topArtistsIn', { country: countryName(selectedCountry), count: currentCount }) : t('charts.in', { country: countryName(selectedCountry) }) }}
           </h2>
         </div>
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-4">
@@ -392,7 +392,7 @@ function getCountryFlag(code: string): string {
       <section v-if="activeTab === 'playlists'" class="space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-semibold">
-            {{ t('charts.topPlaylistsIn', { country: countryName(selectedCountry), count: currentCount }) }}
+            {{ currentCount ? t('charts.topPlaylistsIn', { country: countryName(selectedCountry), count: currentCount }) : t('charts.in', { country: countryName(selectedCountry) }) }}
           </h2>
         </div>
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-4">

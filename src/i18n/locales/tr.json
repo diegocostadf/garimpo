@@ -204,7 +204,8 @@
     "topArtistsIn": "{country} - En İyi {count} Sanatçı",
     "topPlaylistsIn": "{country} - En İyi {count} Çalma Listesi",
     "noChartData": "Liste verisi mevcut değil",
-    "worldwide": "Dünya Geneli"
+    "worldwide": "Dünya Geneli",
+    "in": "Most played in {country}"
   },
   "favorites": {
     "title": "Favoriler",
@@ -831,7 +832,8 @@
     "removeFromFavorites": "Favorilerden kaldır",
     "download": "İndir",
     "inQueue": "Zaten indirme kuyruğunda",
-    "alreadyDownloaded": "Zaten indirildi"
+    "alreadyDownloaded": "Zaten indirildi",
+    "explicit": "Explicit"
   },
   "albumView": {
     "downloadAlbum": "Albümü indir",
@@ -844,7 +846,13 @@
     "tracksCount": "{count} şarkı, {duration}",
     "downloading": "İndiriliyor...",
     "inQueue": "Zaten kuyrukta",
-    "alreadyDownloaded": "Zaten İndirildi"
+    "alreadyDownloaded": "Zaten İndirildi",
+    "types": {
+      "album": "Album",
+      "ep": "EP",
+      "single": "Single",
+      "compilation": "Compilation"
+    }
   },
   "artistView": {
     "downloadTopTracks": "En iyi şarkıları indir",
@@ -884,7 +892,8 @@
     "downloading": "İndiriliyor...",
     "inQueue": "Zaten kuyrukta",
     "alreadyDownloaded": "Zaten İndirildi",
-    "loadingTracks": "Şarkılar yükleniyor..."
+    "loadingTracks": "Şarkılar yükleniyor...",
+    "diff": "{existing} already downloaded · {n} new"
   },
   "downloadPanel": {
     "downloads": "İndirmeler",
@@ -1207,7 +1216,8 @@
     "loading": "Yükleniyor",
     "minimizeWindow": "Pencereyi küçült",
     "maximizeWindow": "Pencereyi büyüt",
-    "closeWindow": "Pencereyi kapat"
+    "closeWindow": "Pencereyi kapat",
+    "skipToContent": "Skip to content"
   },
   "newReleases": {
     "title": "Yeni Yayınlar",
@@ -1636,7 +1646,8 @@
     "signUp": "Create account",
     "creating": "Creating…",
     "haveAccount": "I already have an account",
-    "createAccount": "Create account"
+    "createAccount": "Create account",
+    "lockedBodyNoPlan": "This module is not part of your current plan. Ask the administrator to enable it, then check again."
   },
   "onboarding": {
     "steps": {

@@ -204,7 +204,8 @@
     "topArtistsIn": "Топ {count} исполнителей в {country}",
     "topPlaylistsIn": "Топ {count} плейлистов в {country}",
     "noChartData": "Данные чарта недоступны",
-    "worldwide": "Весь мир"
+    "worldwide": "Весь мир",
+    "in": "Most played in {country}"
   },
   "favorites": {
     "title": "Избранное",
@@ -1126,7 +1127,8 @@
     "loading": "Загрузка",
     "minimizeWindow": "Свернуть окно",
     "maximizeWindow": "Развернуть окно",
-    "closeWindow": "Закрыть окно"
+    "closeWindow": "Закрыть окно",
+    "skipToContent": "Skip to content"
   },
   "artistView": {
     "sortNewest": "Сначала новые",
@@ -1197,7 +1199,8 @@
     "removeFromFavorites": "Удалить из избранного",
     "download": "Скачать",
     "inQueue": "Уже в очереди загрузки",
-    "alreadyDownloaded": "Уже загружено"
+    "alreadyDownloaded": "Уже загружено",
+    "explicit": "Explicit"
   },
   "albumView": {
     "downloadAlbum": "Скачать альбом",
@@ -1210,7 +1213,13 @@
     "selectAll": "Выбрать все",
     "selected": "Выбрано {count} из {total}",
     "downloadSelected": "Скачать {count} трек | Скачать {count} треков",
-    "tracksCount": "{count} треков, {duration}"
+    "tracksCount": "{count} треков, {duration}",
+    "types": {
+      "album": "Album",
+      "ep": "EP",
+      "single": "Single",
+      "compilation": "Compilation"
+    }
   },
   "playlistView": {
     "downloadPlaylist": "Скачать плейлист",
@@ -1218,7 +1227,8 @@
     "inQueue": "Уже в очереди",
     "alreadyDownloaded": "Уже загружено",
     "tracksCount": "{count} треков, {duration}",
-    "loadingTracks": "Загрузка треков..."
+    "loadingTracks": "Загрузка треков...",
+    "diff": "{existing} already downloaded · {n} new"
   },
   "downloadPanel": {
     "downloads": "Загрузки",
@@ -1636,7 +1646,8 @@
     "signUp": "Create account",
     "creating": "Creating…",
     "haveAccount": "I already have an account",
-    "createAccount": "Create account"
+    "createAccount": "Create account",
+    "lockedBodyNoPlan": "This module is not part of your current plan. Ask the administrator to enable it, then check again."
   },
   "onboarding": {
     "steps": {
