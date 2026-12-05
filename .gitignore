@@ -40,3 +40,6 @@ MEMORY/
 # Interceptor capture intermediates (screenshot tooling)
 interceptor-screenshot-*
 release-shipped*/
+qa/__pycache__/
+qa/review/
+qa/review-results.json

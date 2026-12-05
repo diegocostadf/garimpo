@@ -108,6 +108,8 @@ async def main():
         pg = await b.new_page(viewport={'width': 1440, 'height': 900})
         await pg.route('http://127.0.0.1:6595/**', api)
         await pg.goto(BASE + '/'); await pg.wait_for_timeout(7000)
+        # The first-run wizard is checked separately; keep it out of the way here.
+        await pg.evaluate(f"{STORE}('onboarding').appReady = false")
 
         # ---------------- A. Garimpo account ----------------
         await set_account(pg, account_state(mode='dev', signed=False))
@@ -248,18 +250,19 @@ async def main():
         # ---------------- F. Converter ----------------
         await set_deezer(pg, None)
         await go(pg, '/convert')
+        await pg.click('[data-testid=source-youtube]')
         await pg.fill('input[type=url]', 'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M')
-        sel = await pg.locator('[role=tab][aria-selected=true]').first.inner_text()
-        record('Converter', 'detecta o serviço pelo link', sel.strip().upper() == 'SPOTIFY', sel)
-        await pg.click('form button[type=submit]'); await pg.wait_for_timeout(800)
-        await pg.get_by_role('button', name='Encontrar músicas').click(); await pg.wait_for_timeout(1500)
+        await pg.dispatch_event('input[type=url]', 'input')
+        sel = await pg.locator('[role=radio][aria-checked=true]').first.inner_text()
+        record('Converter', 'detecta o serviço pelo link', sel.strip().upper().endswith('SPOTIFY'), sel)
+        await pg.click('form button[type=submit]'); await pg.wait_for_timeout(2000)
         t = await text(pg)
         record('Converter', 'mostra encontradas e faltando', '3 ENCONTRADAS' in t.upper() and '1 FALTANDO' in t.upper(), '', await shot(pg, 'f1-convert'))
-        await pg.get_by_role('button', name=re.compile('Baixar 3')).click(); await pg.wait_for_timeout(500)
+        await pg.click('[data-testid=dest-download]'); await pg.wait_for_timeout(500)
         record('Converter', 'baixar sem Deezer abre o assistente', await ev(pg, f"{STORE}('wizard').deezerOpen"))
         await store_set(pg, 'wizard', 's.closeAll()')
-        await pg.get_by_role('tab', name='Faltando').click(); await pg.wait_for_timeout(200)
-        record('Converter', 'filtro Faltando mostra só não encontradas', await pg.locator('main li').count() == 1)
+        await pg.click('[data-testid=list-status-missing]'); await pg.wait_for_timeout(200)
+        record('Converter', 'filtro Faltando mostra só não encontradas', await pg.locator('[data-testid=convert-review] ul li').count() == 1)
 
         # ---------------- G. DJ studio ----------------
         await go(pg, '/dj', 1500)
@@ -278,10 +281,10 @@ async def main():
         record('Estúdio DJ', 'aba Serato e Rekordbox com enviar, importar e converter', all(x in t.upper() for x in ['SERATO → REKORDBOX', 'REKORDBOX → SERATO', 'EXPORTAR M3U']), '', await shot(pg, 'g3-sync'))
 
         # ---------------- U. Update notice ----------------
-        await store_set(pg, 'update', "s.status = { state: 'available', current: '0.3.0', latest: '0.4.0', notes: 'Novidades da versão', manualReason: 'unsigned' }; s.dialogOpen = true")
+        await store_set(pg, 'update', "s.status = { state: 'available', current: '0.3.0', latest: '0.4.0', notes: 'Novidades da versão', manualReason: 'unsupported' }; s.dialogOpen = true")
         await pg.wait_for_timeout(400)
         t = await text(pg, '[role=dialog]')
-        record('Atualização', 'nova versão abre aviso pedindo o download', '0.4.0' in t and 'BAIXAR ATUALIZAÇÃO' in t.upper() and 'Aplicativos' in t, '', await shot(pg, 'u1-update'))
+        record('Atualização', 'nova versão abre aviso pedindo o download', '0.4.0' in t and 'BAIXAR ATUALIZAÇÃO' in t.upper() and 'site' in t, '', await shot(pg, 'u1-update'))
         await pg.get_by_role('button', name=re.compile('Depois', re.I)).first.click(); await pg.wait_for_timeout(300)
         record('Atualização', '"Depois" fecha o aviso', not await ev(pg, f"{STORE}('update').dialogOpen"))
 
