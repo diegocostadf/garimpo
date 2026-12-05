@@ -1,81 +1,36 @@
-import * as https from 'https'
 import { urlHasHost } from '../utils/urlHost'
+import { request, walk, scriptJson, decodeEntities } from './webFetch'
+import type { ImportService, SourceTrack, SourcePlaylist } from './importTypes'
 import { spotifyAPI, type SpotifyTrack } from './spotifyAPI'
 import { spotifyConverter, type DeezerTrackInfo } from './spotifyConverter'
 import { fetchDeezerPublicJson, fetchDeezerPublicPaginated } from './deezerPublicApi'
+import {
+  resolveSpotifyRef, readSpotifyPublic, parseTidalRef, readTidal, parseBeatportRef, readBeatport,
+  parseQobuzRef, readQobuz, type SpotifyRef, type QobuzApi, type TidalCredentials
+} from './streamReaders'
+
+// Wired by main.ts: the signed-in Qobuz account and the stored Tidal keys.
+let qobuzApi: QobuzApi | null = null
+let tidalKeys: () => TidalCredentials | null = () => null
+export function configureImportSources(opts: { qobuz?: QobuzApi; tidal?: () => TidalCredentials | null }) {
+  if (opts.qobuz) qobuzApi = opts.qobuz
+  if (opts.tidal) tidalKeys = opts.tidal
+}
 
 // Playlist conversion: read a playlist from another service (or a pasted
 // list), then find every track in the Deezer catalog so it can be downloaded.
-// Sources: Spotify (API), Deezer and TIM Music (TIM Music is Deezer's catalog),
-// Apple Music (public page data), YouTube and YouTube Music (public page
-// data), and plain text or CSV exports.
+// Sources: Spotify (public player page; developer keys only add ISRC codes),
+// Deezer and TIM Music (TIM Music is Deezer's catalog), Apple Music, YouTube
+// and YouTube Music (public page data), Tidal (developer keys), Beatport
+// (public store pages), Qobuz (signed-in account), and plain text or CSV.
 
-export type ImportService = 'spotify' | 'deezer' | 'timmusic' | 'applemusic' | 'youtubemusic' | 'youtube' | 'text'
-
-export interface SourceTrack {
-  title: string
-  artist: string
-  album?: string
-  isrc?: string
-  durationMs?: number
-}
-
-export interface SourcePlaylist {
-  service: ImportService
-  name: string
-  cover?: string
-  tracks: SourceTrack[]
-  truncated?: boolean
-}
+export type { ImportService, SourceTrack, SourcePlaylist, LinkKind } from './importTypes'
 
 export interface ImportMatch {
   source: SourceTrack
   deezer: DeezerTrackInfo | null
   matchType: 'isrc' | 'search' | 'none'
   confidence: number
-}
-
-const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'
-const FETCH_HOSTS = [
-  'music.apple.com', 'itunes.apple.com', 'apple.co',
-  'youtube.com', 'youtu.be',
-  'deezer.com', 'deezer.page.link', 'dzr.page.link', 'link.deezer.com', 'timmusic.com.br', 'tim.com.br', 'timmusic.page.link'
-]
-
-function request(url: string, opts: { method?: string; body?: string; headers?: Record<string, string> } = {}, redirects = 0): Promise<{ url: string; body: string }> {
-  return new Promise((resolve, reject) => {
-    if (!urlHasHost(url, FETCH_HOSTS) || !url.startsWith('https://')) {
-      reject(new Error('E_LINK'))
-      return
-    }
-    const req = https.request(url, {
-      method: opts.method || 'GET',
-      headers: {
-        'User-Agent': UA,
-        'Accept-Language': 'pt-BR,pt;q=0.9,en;q=0.8',
-        // Skip the EU consent interstitial on YouTube.
-        Cookie: 'CONSENT=YES+cb; SOCS=CAI',
-        ...(opts.headers || {})
-      },
-      timeout: 20000
-    }, res => {
-      const status = res.statusCode || 0
-      if (status >= 300 && status < 400 && res.headers.location) {
-        res.resume()
-        if (redirects >= 5) { reject(new Error('E_NETWORK')); return }
-        request(new URL(res.headers.location, url).toString(), opts, redirects + 1).then(resolve, reject)
-        return
-      }
-      if (status >= 400) { res.resume(); reject(new Error(status === 404 || status === 403 ? 'E_PRIVATE' : 'E_NETWORK')); return }
-      const chunks: Buffer[] = []
-      res.on('data', c => chunks.push(c))
-      res.on('end', () => resolve({ url, body: Buffer.concat(chunks).toString('utf8') }))
-    })
-    req.on('timeout', () => req.destroy(new Error('E_NETWORK')))
-    req.on('error', reject)
-    if (opts.body) req.write(opts.body)
-    req.end()
-  })
 }
 
 export function detectService(input: string): ImportService | null {
@@ -86,6 +41,9 @@ export function detectService(input: string): ImportService | null {
   if (urlHasHost(s, ['music.youtube.com'])) return 'youtubemusic'
   if (urlHasHost(s, ['youtube.com', 'youtu.be'])) return 'youtube'
   if (urlHasHost(s, ['timmusic.com.br', 'tim.com.br', 'timmusic.page.link'])) return 'timmusic'
+  if (urlHasHost(s, ['tidal.com'])) return 'tidal'
+  if (urlHasHost(s, ['beatport.com'])) return 'beatport'
+  if (urlHasHost(s, ['qobuz.com'])) return 'qobuz'
   if (urlHasHost(s, ['deezer.com', 'deezer.page.link', 'dzr.page.link', 'link.deezer.com'])) return 'deezer'
   return null
 }
@@ -140,39 +98,61 @@ export function parseText(text: string): SourceTrack[] {
 
 // ---------- Spotify ----------
 
-async function readSpotify(url: string): Promise<SourcePlaylist> {
-  const parsed = spotifyAPI.parseSpotifyUrl(url)
-  if (!parsed) throw new Error('E_LINK')
-  const toSource = (t: SpotifyTrack): SourceTrack => ({
-    title: t.name, artist: t.artists?.[0]?.name || '', album: t.album?.name, isrc: t.external_ids?.isrc, durationMs: t.duration_ms
-  })
-  if (parsed.type === 'playlist') {
-    const p = await spotifyAPI.getPlaylist(parsed.id)
-    return { service: 'spotify', name: p.name, cover: (p as any).images?.[0]?.url, tracks: p.tracks.items.map(i => i.track).filter(Boolean).map(toSource) }
+const toSource = (t: SpotifyTrack): SourceTrack => ({
+  title: t.name, artist: t.artists?.[0]?.name || '', album: t.album?.name, isrc: t.external_ids?.isrc, durationMs: t.duration_ms
+})
+
+/** With developer keys Spotify also gives ISRC codes (exact matches); the public page needs nothing. */
+async function readSpotifyApi(ref: SpotifyRef): Promise<SourcePlaylist> {
+  if (ref.kind === 'playlist') {
+    const p = await spotifyAPI.getPlaylist(ref.id)
+    return { service: 'spotify', kind: 'playlist', name: p.name, cover: (p as any).images?.[0]?.url, subtitle: (p as any).owner?.display_name, tracks: p.tracks.items.map(i => i.track).filter(Boolean).map(toSource) }
   }
-  if (parsed.type === 'album') {
-    const a = await spotifyAPI.getAlbum(parsed.id)
-    return { service: 'spotify', name: a.name, cover: (a as any).images?.[0]?.url, tracks: a.tracks.items.filter(Boolean).map(t => toSource({ ...t, album: a as any })) }
+  if (ref.kind === 'album') {
+    const a = await spotifyAPI.getAlbum(ref.id)
+    return {
+      service: 'spotify', kind: 'album', name: a.name, cover: (a as any).images?.[0]?.url, subtitle: (a as any).artists?.[0]?.name,
+      upc: (a as any).external_ids?.upc, tracks: a.tracks.items.filter(Boolean).map(t => toSource({ ...t, album: a as any }))
+    }
   }
-  if (parsed.type === 'track') {
-    const t = await spotifyAPI.getTrack(parsed.id)
-    return { service: 'spotify', name: t.name, cover: t.album?.images?.[0]?.url, tracks: [toSource(t)] }
+  if (ref.kind === 'track') {
+    const t = await spotifyAPI.getTrack(ref.id)
+    return { service: 'spotify', kind: 'track', name: t.name, subtitle: t.artists?.[0]?.name, cover: t.album?.images?.[0]?.url, tracks: [toSource(t)] }
   }
-  throw new Error('E_LINK')
+  const ar = await spotifyAPI.getArtist(ref.id)
+  return { service: 'spotify', kind: 'artist', name: ar.name, cover: (ar as any).images?.[0]?.url, tracks: [] }
+}
+
+export async function readSpotify(url: string): Promise<SourcePlaylist> {
+  const ref = await resolveSpotifyRef(url)
+  if (spotifyAPI.hasCredentials()) {
+    try { return await readSpotifyApi(ref) } catch { /* Spotify blocks many playlists for developer apps; the public page still works */ }
+  }
+  try {
+    return await readSpotifyPublic(ref)
+  } catch (e: any) {
+    throw new Error(e?.message === 'E_NETWORK' ? 'E_NETWORK' : 'E_PRIVATE')
+  }
 }
 
 // ---------- Deezer / TIM Music ----------
 
 async function readDeezer(url: string, service: ImportService): Promise<SourcePlaylist> {
   let final = url
-  if (!/deezer\.com\/(?:\w+\/)?(playlist|album)\/\d+/.test(url)) final = (await request(url)).url
-  const m = /deezer\.com\/(?:[\w-]+\/)?(playlist|album)\/(\d+)/.exec(final)
+  if (!/deezer\.com\/(?:\w+\/)?(playlist|album|track|artist)\/\d+/.test(url)) final = (await request(url)).url
+  const m = /deezer\.com\/(?:[\w-]+\/)?(playlist|album|track|artist)\/(\d+)/.exec(final)
   if (!m) throw new Error('E_LINK')
   const [, kind, id] = m
   const meta: any = await fetchDeezerPublicJson(`https://api.deezer.com/${kind}/${id}`)
+  if (kind === 'artist') return { service, kind: 'artist', name: meta.name || '', cover: meta.picture_medium, tracks: [] }
+  if (kind === 'track') {
+    return { service, kind: 'track', name: meta.title || '', subtitle: meta.artist?.name, cover: meta.album?.cover_medium,
+      tracks: [{ title: meta.title, artist: meta.artist?.name || '', album: meta.album?.title, isrc: meta.isrc, durationMs: (meta.duration || 0) * 1000 }] }
+  }
   const items: any[] = await fetchDeezerPublicPaginated(`https://api.deezer.com/${kind}/${id}/tracks?limit=100`)
   return {
     service,
+    kind: kind as 'album' | 'playlist',
     name: meta.title || '',
     cover: meta.picture_medium || meta.cover_medium,
     tracks: items.map(t => ({ title: t.title, artist: t.artist?.name || '', album: t.album?.title, isrc: t.isrc, durationMs: (t.duration || 0) * 1000 }))
@@ -180,22 +160,6 @@ async function readDeezer(url: string, service: ImportService): Promise<SourcePl
 }
 
 // ---------- Apple Music ----------
-
-function walk(node: any, visit: (o: any) => void, depth = 0) {
-  if (!node || typeof node !== 'object' || depth > 40) return
-  visit(node)
-  if (Array.isArray(node)) { for (const x of node) walk(x, visit, depth + 1); return }
-  for (const k of Object.keys(node)) walk(node[k], visit, depth + 1)
-}
-
-function scriptJson(html: string, pattern: RegExp): any[] {
-  const out: any[] = []
-  let m: RegExpExecArray | null
-  while ((m = pattern.exec(html))) {
-    try { out.push(JSON.parse(m[1])) } catch { /* skip */ }
-  }
-  return out
-}
 
 async function readAppleMusic(url: string): Promise<SourcePlaylist> {
   const { body } = await request(url)
@@ -232,11 +196,13 @@ async function readAppleMusic(url: string): Promise<SourcePlaylist> {
   if (!name) name = /<meta property="og:title" content="([^"]+)"/.exec(body)?.[1] || 'Apple Music'
   cover = cover || /<meta property="og:image" content="([^"]+)"/.exec(body)?.[1]
   if (!tracks.length) throw new Error('E_PRIVATE')
-  return { service: 'applemusic', name: decodeEntities(name), cover, tracks }
-}
-
-function decodeEntities(s: string) {
-  return s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+  const kind = /\/(song)\//.test(url) || /[?&]i=\d+/.test(url) ? 'track' : /\/album\//.test(url) ? 'album' : /\/artist\//.test(url) ? 'artist' : 'playlist'
+  if (kind === 'track') {
+    // A song link (or an album link with ?i=) points at one track of the page.
+    const t = tracks.find(x => name && x.title && name.toLowerCase().includes(x.title.toLowerCase())) || tracks[0]
+    return { service: 'applemusic', kind, name: t.title, subtitle: t.artist, cover, tracks: [t] }
+  }
+  return { service: 'applemusic', kind, name: decodeEntities(name), cover, tracks }
 }
 
 // ---------- YouTube / YouTube Music ----------
@@ -270,7 +236,10 @@ function textOf(x: any): string {
 }
 
 async function readYoutube(url: string, service: ImportService): Promise<SourcePlaylist> {
-  const list = new URL(url).searchParams.get('list') || /\/browse\/VL([\w-]+)/.exec(url)?.[1] || null
+  const u = new URL(url)
+  const list = u.searchParams.get('list') || /\/browse\/VL([\w-]+)/.exec(url)?.[1] || null
+  const video = u.searchParams.get('v') || (u.hostname.endsWith('youtu.be') ? u.pathname.slice(1) : null)
+  if (video && (!list || /^RD/.test(list))) return readYoutubeVideo(video, service)
   if (!list) throw new Error('E_LINK')
   const { body } = await request(`https://www.youtube.com/playlist?list=${encodeURIComponent(list)}&hl=pt-BR`)
   const m = /var ytInitialData\s*=\s*(\{[\s\S]*?\});\s*<\/script>/.exec(body) || /ytInitialData"\]\s*=\s*(\{[\s\S]*?\});/.exec(body)
@@ -330,7 +299,28 @@ async function readYoutube(url: string, service: ImportService): Promise<SourceP
     collect(JSON.parse(res.body))
   }
   if (!tracks.length) throw new Error('E_PRIVATE')
-  return { service, name: name || 'YouTube', cover, tracks, truncated: !!continuation }
+  return { service, kind: 'playlist', name: name || 'YouTube', cover, tracks, truncated: !!continuation }
+}
+
+async function readYoutubeVideo(id: string, service: ImportService): Promise<SourcePlaylist> {
+  if (!/^[\w-]{6,20}$/.test(id)) throw new Error('E_LINK')
+  const { body } = await request(`https://www.youtube.com/watch?v=${id}&hl=pt-BR`)
+  const m = /ytInitialPlayerResponse\s*=\s*(\{[\s\S]*?\});\s*(?:var |<\/script>)/.exec(body)
+  let title = ''
+  let channel = ''
+  let secs = NaN
+  if (m) {
+    try {
+      const d = JSON.parse(m[1]).videoDetails || {}
+      title = d.title || ''
+      channel = d.author || ''
+      secs = Number(d.lengthSeconds)
+    } catch { /* fall back to meta tags */ }
+  }
+  title = title || decodeEntities(/<meta name="title" content="([^"]+)"/.exec(body)?.[1] || '')
+  if (!title) throw new Error('E_PRIVATE')
+  const t = { ...splitYoutubeTitle(title, channel), durationMs: isFinite(secs) ? secs * 1000 : undefined }
+  return { service, kind: 'track', name: t.title, subtitle: t.artist, cover: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, tracks: [t] }
 }
 
 // ---------- entry points ----------
@@ -344,8 +334,23 @@ export async function readSource(input: { url?: string; text?: string; name?: st
   const url = (input.url || '').trim()
   const service = detectService(url)
   switch (service) {
-    case 'spotify':
-      try { return await readSpotify(url) } catch (e: any) { throw new Error(e?.message === 'E_LINK' ? 'E_LINK' : 'E_SPOTIFY') }
+    case 'spotify': return readSpotify(url)
+    case 'tidal': {
+      const ref = parseTidalRef(url)
+      if (!ref) throw new Error('E_LINK')
+      return readTidal(ref, tidalKeys())
+    }
+    case 'beatport': {
+      const ref = parseBeatportRef(url)
+      if (!ref) throw new Error('E_LINK')
+      return readBeatport(ref)
+    }
+    case 'qobuz': {
+      const ref = parseQobuzRef(url)
+      if (!ref) throw new Error('E_LINK')
+      if (!qobuzApi) throw new Error('E_QOBUZ')
+      return readQobuz(ref, qobuzApi)
+    }
     case 'deezer':
     case 'timmusic': return readDeezer(url, service)
     case 'applemusic': return readAppleMusic(url)

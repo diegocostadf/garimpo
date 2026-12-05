@@ -47,7 +47,7 @@
     "go": "Go"
   },
   "search": {
-    "placeholder": "Szukaj utworów, albumów, artystów lub playlist...",
+    "placeholder": "Search or paste a Spotify, YouTube, Tidal, Beatport link…",
     "all": "Wszystko",
     "tracks": "Utwory",
     "albums": "Albumy",
@@ -62,7 +62,7 @@
     "noResults": "Brak wyników dla \"{query}\"",
     "startTyping": "Zacznij pisać, aby wyszukać",
     "of": "z",
-    "searchHintPaste": "Lub wklej linki Deezer, Spotify lub Qobuz — wklej kilka, aby pobrać zbiorczo",
+    "searchHintPaste": "Paste a Spotify, Apple Music, YouTube, Tidal or Beatport link: Garimpo finds the same item on Deezer. Several Deezer links at once download in bulk.",
     "tryDifferentKeywords": "Spróbuj innych słów kluczowych lub sprawdź pisownię",
     "searchHint": "Szukaj utworów, albumów, artystów lub playlist",
     "recentSearches": "Ostatnie wyszukiwania",
@@ -1388,7 +1388,7 @@
   },
   "convert": {
     "title": "Convert",
-    "subtitle": "Bring a playlist from another service. Garimpo finds every song and downloads it for you.",
+    "subtitle": "Bring playlists from any service. Garimpo finds every song on Deezer and you choose: download, save to your account or export.",
     "from": "Source",
     "textSource": "Paste a list",
     "linkLabel": "Playlist link",
@@ -1401,11 +1401,11 @@
     "matchError": "Could not start the search.",
     "connectSpotify": "Connect Spotify",
     "step1Title": "Paste the link",
-    "step1Body": "Spotify, Apple Music, YouTube Music, TIM Music or Deezer. The playlist must be public.",
+    "step1Body": "Spotify, Apple Music, YouTube, Tidal, Beatport, Qobuz, Deezer or TIM Music. A pasted list or CSV works too.",
     "step2Title": "Garimpo finds the songs",
-    "step2Body": "Each song is matched by ISRC code first, then by name, artist and length.",
-    "step3Title": "Download",
-    "step3Body": "Review what was found and download everything in one click.",
+    "step2Body": "Each song is matched by ISRC first, then by title, artist and length. You pick what to keep.",
+    "step3Title": "Choose where it goes",
+    "step3Body": "Download it in Garimpo, save it as a playlist on your Deezer or export a CSV.",
     "trackCount": "{n} tracks",
     "truncated": "Very long playlist: only the first part was read.",
     "another": "Another playlist",
@@ -1425,11 +1425,58 @@
     "confidenceHint": "ISRC means an exact match. The percentage shows how close name, artist and length are.",
     "queued": "{n} songs queued",
     "errors": {
-      "E_LINK": "This link is not a playlist, album or track we can read.",
-      "E_PRIVATE": "Could not open this playlist. Check that it is public and try again.",
+      "E_LINK": "This link is not a playlist, album or song Garimpo can read.",
+      "E_PRIVATE": "Could not open this link. Check that the playlist is public and try again.",
       "E_EMPTY": "No songs found in the text. Use one song per line: Artist - Song.",
       "E_SPOTIFY": "To read Spotify playlists, connect your Spotify developer account first.",
-      "E_NETWORK": "Could not reach the service. Check your connection and try again."
+      "E_NETWORK": "Could not reach the service. Check your connection and try again.",
+      "E_TIDAL": "To read Tidal links, paste your free Tidal developer keys below.",
+      "E_TIDALKEYS": "Tidal did not accept these keys. Check the Client ID and Client Secret.",
+      "E_QOBUZ": "To read Qobuz links, connect your Qobuz account in Settings.",
+      "E_KIND": "This is an artist link. Paste a playlist, an album or a song.",
+      "E_DEEZERSAVE": "Could not save the playlist to Deezer. Try again.",
+      "E_DEEZERLOGIN": "Sign in to your Deezer account to save playlists."
+    },
+    "whereFrom": "Where is the playlist from?",
+    "review": "Review the songs",
+    "whereTo": "Where should it go?",
+    "stillMatching": "Still looking for songs…",
+    "selectShown": "Select all in the list",
+    "chosen": "{n} song selected | {n} songs selected",
+    "keep": "Keep {title}",
+    "connectQobuz": "Connect Qobuz",
+    "hint": {
+      "spotify": "Works with any public playlist, including Spotify's own. No sign-in needed.",
+      "applemusic": "Public Apple Music playlists, albums and songs.",
+      "youtubemusic": "Public or unlisted YouTube Music playlists.",
+      "youtube": "Public or unlisted YouTube playlists.",
+      "tidal": "Needs a free Tidal developer key, asked for only once.",
+      "beatport": "Beatport charts, releases and tracks.",
+      "qobuz": "Uses the Qobuz account connected in Settings.",
+      "deezer": "Deezer playlists and albums.",
+      "timmusic": "TIM Music playlists (Deezer catalog).",
+      "text": "One song per line or a CSV exported from another service."
+    },
+    "tidal": {
+      "step1": "Go to",
+      "step2": "Create an app (any name) and copy the Client ID and Client Secret.",
+      "step3": "Paste them here. The keys stay on this computer only.",
+      "clientId": "Client ID",
+      "clientSecret": "Client Secret",
+      "save": "Save and read playlist",
+      "saved": "Keys saved."
+    },
+    "dest": {
+      "download": "Download this song | Download {n} songs",
+      "downloadHint": "In the quality chosen in Settings.",
+      "deezer": "Save to my Deezer",
+      "deezerHint": "Creates a private playlist in your account.",
+      "saving": "Saving…",
+      "saved": "Playlist saved to Deezer with {n} songs.",
+      "openSaved": "Open saved playlist",
+      "openSavedHint": "See the playlist created on your Deezer.",
+      "csv": "Export CSV",
+      "csvHint": "Spreadsheet with the songs and what was found."
     }
   },
   "dj": {
@@ -1635,5 +1682,59 @@
       "body": "Garimpo is ready. You can change these connections any time in Settings.",
       "start": "Start using Garimpo"
     }
+  },
+  "listControls": {
+    "search": "Search this list",
+    "clearSearch": "Clear search",
+    "sortBy": "Sort by",
+    "toggleDir": "Change order: {dir}",
+    "sort": {
+      "position": "Original order",
+      "title": "Title",
+      "artist": "Artist",
+      "album": "Album",
+      "duration": "Length",
+      "added": "Date added",
+      "rank": "Popularity",
+      "match": "Accuracy"
+    },
+    "dir": {
+      "az": "A to Z",
+      "za": "Z to A",
+      "firstLast": "First to last",
+      "lastFirst": "Last to first",
+      "shortest": "Shortest first",
+      "longest": "Longest first",
+      "oldest": "Oldest first",
+      "newest": "Newest first",
+      "lowest": "Lowest first",
+      "highest": "Highest first"
+    },
+    "status": {
+      "all": "All",
+      "new": "Not downloaded",
+      "downloaded": "Downloaded",
+      "explicit": "Explicit",
+      "found": "Found",
+      "review": "Check",
+      "missing": "Missing"
+    },
+    "showing": "{shown} of {total} songs",
+    "total": "{total} song | {total} songs",
+    "clear": "Clear filters",
+    "empty": "No songs match these filters.",
+    "shownHint": "{n} song in the filtered list | {n} songs in the filtered list",
+    "downloadShown": "Download this song | Download these {n} songs"
+  },
+  "linkConvert": {
+    "converting": "Converting to Deezer…",
+    "convertingHint": "Reading the link and looking for the same item in the Deezer catalog.",
+    "from": "From {service}",
+    "foundOnDeezer": "Found on Deezer",
+    "notFound": "Not found on Deezer",
+    "notFoundHint": "We could not find this item on Deezer with confidence. Try searching by name.",
+    "searchText": "Search \"{q}\"",
+    "opened": "Converted from {service} to Deezer",
+    "setupTidal": "Set up Tidal"
   }
 }

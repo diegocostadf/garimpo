@@ -22,6 +22,9 @@ import { pipeRemoteAudio, serveLocalAudio } from './services/mediaProxy'
 import { djLibrary } from './services/djLibrary'
 import { accessControl } from './services/accessControl'
 import { readSource, startMatchJob, getMatchJob, cancelMatchJob } from './services/playlistImport'
+import { resolveLink } from './services/linkResolver'
+import { saveDeezerPlaylist } from './services/deezerPlaylistSave'
+import { getTidalCredentials, setTidalCredentials } from './services/tidalCredentials'
 
 // File-based cache for discography (persists across app restarts)
 const DISCOGRAPHY_FILE_CACHE_TTL = 24 * 60 * 60 * 1000 // 24 hours
@@ -967,6 +970,40 @@ export class AppServer extends EventEmitter {
         const job = getMatchJob(url.searchParams.get('id') || '', Number(url.searchParams.get('from') || 0))
         if (job) this.sendJSON(res, job)
         else this.sendJSON(res, { error: 'Job not found' }, 404)
+        break
+      }
+      case '/api/link/resolve': {
+        try {
+          const body = await this.parseBody(req)
+          this.sendJSON(res, await resolveLink(String(body?.url || '').trim()))
+        } catch (error: any) {
+          const code = /^E_[A-Z]+$/.test(error?.message || '') ? error.message : 'E_NETWORK'
+          if (code === 'E_NETWORK') console.error('[Link] resolve failed:', logSafe(error?.message || ''))
+          this.sendJSON(res, { error: code }, 400)
+        }
+        break
+      }
+      case '/api/import/save-deezer': {
+        try {
+          if (!deezerAuth.isLoggedIn()) { this.sendJSON(res, { error: 'E_DEEZERLOGIN' }, 400); break }
+          const body = await this.parseBody(req)
+          const ids = Array.isArray(body?.trackIds) ? body.trackIds.map(Number) : []
+          this.sendJSON(res, await saveDeezerPlaylist(deezerAuth, String(body?.name || ''), ids, { public: !!body?.public }))
+        } catch (error: any) {
+          const msg = String(error?.message || '')
+          console.error('[Import] save to Deezer failed:', logSafe(msg))
+          this.sendJSON(res, { error: msg === 'E_EMPTY' ? 'E_EMPTY' : 'E_DEEZERSAVE' }, 400)
+        }
+        break
+      }
+      case '/api/import/tidal-keys': {
+        if (req.method === 'POST') {
+          const body = await this.parseBody(req)
+          const clientId = String(body?.clientId || '').trim()
+          const clientSecret = String(body?.clientSecret || '').trim()
+          setTidalCredentials(clientId && clientSecret ? { clientId, clientSecret } : null)
+        }
+        this.sendJSON(res, { configured: !!getTidalCredentials() })
         break
       }
       case '/api/import/cancel': {

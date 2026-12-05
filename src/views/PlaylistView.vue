@@ -6,6 +6,8 @@ import { deezerAPI } from '../services/deezerAPI'
 import { useFavoritesStore } from '../stores/favoritesStore'
 import { useDownloadStore } from '../stores/downloadStore'
 import TrackCard from '../components/TrackCard.vue'
+import TrackListControls from '../components/TrackListControls.vue'
+import { useTrackListControls, type SortKey } from '../composables/useTrackListControls'
 import BackButton from '../components/BackButton.vue'
 import ErrorState from '../components/ErrorState.vue'
 import ContextMenu from '../components/ContextMenu.vue'
@@ -36,6 +38,42 @@ const creatorIsBrowsable = computed(() => {
   if (!c?.id || (playlist.value as any)?.source === 'qobuz') return false
   return String(c.name || '').trim().toLowerCase() !== 'anonymous'
 })
+
+// Search, filter and sort inside the playlist.
+const list = useTrackListControls(tracks, {
+  title: t => t.title || '',
+  artist: t => t.artist?.name || '',
+  album: t => t.album?.title || '',
+  duration: t => t.duration || 0,
+  added: t => Number((t as any).time_add) || 0,
+  rank: t => Number((t as any).rank) || 0
+}, {
+  storageKey: 'playlist',
+  statuses: [
+    { key: 'new', test: t => !downloadStore.isTrackCompleted(t.id) },
+    { key: 'downloaded', test: t => downloadStore.isTrackCompleted(t.id) },
+    { key: 'explicit', test: t => !!(t as any).explicit_lyrics }
+  ]
+})
+const sortKeys = computed<SortKey[]>(() => {
+  const keys: SortKey[] = ['position', 'title', 'artist', 'album', 'duration']
+  if (tracks.value.some(t => (t as any).time_add)) keys.push('added')
+  if (tracks.value.some(t => (t as any).rank)) keys.push('rank')
+  return keys
+})
+const shownTracks = computed(() => list.rows.value.map(r => r.item))
+
+async function downloadShown() {
+  if (!playlist.value || !shownTracks.value.length) return
+  await downloadStore.addBatchDownload({
+    trackIds: shownTracks.value.map(t => Number(t.id)),
+    playlistName: playlist.value.title,
+    title: playlist.value.title,
+    cover: playlist.value.picture_medium,
+    totalTracks: shownTracks.value.length,
+    service: (playlist.value as any).source === 'qobuz' ? 'qobuz' : 'deezer'
+  })
+}
 
 const totalDuration = computed(() => {
   const total = tracks.value.reduce((sum, t) => sum + (t.duration || 0), 0)
@@ -334,16 +372,37 @@ const contextMenuItems = computed(() => {
       </div>
 
       <!-- Track List -->
-      <section v-if="tracks.length > 0">
+      <section v-if="tracks.length > 0" class="flex flex-col gap-4">
+        <TrackListControls
+          v-model:query="list.query.value"
+          v-model:status="list.status.value"
+          v-model:sort-dir="list.sortDir.value"
+          :sort-key="list.sortKey.value"
+          :sorts="sortKeys"
+          :statuses="[
+            { key: 'new', count: list.counts.value.new },
+            { key: 'downloaded', count: list.counts.value.downloaded },
+            ...(list.counts.value.explicit ? [{ key: 'explicit', count: list.counts.value.explicit }] : [])
+          ]"
+          :shown="list.rows.value.length"
+          :total="tracks.length"
+          @sort="list.setSort"
+          @clear="list.clear"
+        />
+        <div v-if="list.filtered.value && shownTracks.length" class="flex items-center justify-between gap-3 px-4 py-3 rounded-full bg-surface border border-line">
+          <span class="text-sm text-foreground-muted">{{ t('listControls.shownHint', { n: shownTracks.length }, shownTracks.length) }}</span>
+          <button type="button" @click="downloadShown" class="btn btn-secondary h-10" data-testid="download-shown">{{ t('listControls.downloadShown', { n: shownTracks.length }, shownTracks.length) }}</button>
+        </div>
         <div class="space-y-1">
           <TrackCard
-            v-for="(track, index) in tracks"
-            :queue="tracks"
-            :key="track.id"
-            :track="track"
-            :index="index + 1"
+            v-for="row in list.rows.value"
+            :queue="shownTracks"
+            :key="row.item.id"
+            :track="row.item"
+            :index="row.position"
           />
         </div>
+        <p v-if="!list.rows.value.length" class="py-10 text-center text-foreground-muted">{{ t('listControls.empty') }}</p>
       </section>
     </template>
 

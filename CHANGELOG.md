@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.6.0] - 2026-12-05
+
+### Novidades
+- Links do Spotify, Apple Music, YouTube, Tidal e Beatport colados na busca viram o mesmo item no Deezer antes do download: música aparece pronta para baixar, álbum e artista abrem a página do Deezer, playlist vai direto para o conversor.
+- Spotify sem login: playlists públicas, inclusive as do próprio Spotify, são lidas pela página pública. Links com /intl-pt/ e links curtos (spotify.link) agora funcionam.
+- Conversor em três passos: escolha a origem (Spotify, Apple Music, YouTube Music, YouTube, Tidal, Beatport, Qobuz, Deezer, TIM Music ou lista colada), revise e marque as músicas, e escolha o destino: baixar, salvar como playlist no seu Deezer ou exportar CSV.
+- Novas origens: Tidal (com chave gratuita de desenvolvedor), Beatport (charts, lançamentos e faixas) e Qobuz (conta conectada).
+- Filtros e ordenação nas playlists e no conversor: busca dentro da lista, ordem original, título, artista, álbum, duração, data de inclusão e popularidade, crescente ou decrescente; filtros de não baixadas, já baixadas, explícitas, encontradas, conferir e faltando. A ordem escolhida fica salva.
+
 ## [0.5.0] - 2026-11-05
 
 ### Added

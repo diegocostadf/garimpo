@@ -8,6 +8,19 @@ import { playlistSync } from './services/playlistSync'
 import { artistSync } from './services/artistSync'
 import { spotifyAPI } from './services/spotifyAPI'
 import { qobuzAuth } from './services/qobuzAuth'
+import { configureImportSources } from './services/playlistImport'
+import { getTidalCredentials } from './services/tidalCredentials'
+
+// Converter sources that need an account: the signed-in Qobuz session and the stored Tidal keys.
+configureImportSources({
+  qobuz: {
+    isLoggedIn: () => qobuzAuth.isLoggedIn(),
+    getTrack: (id: string) => qobuzAuth.getTrack(id),
+    getAlbum: (id: string) => qobuzAuth.getAlbum(id),
+    getPlaylist: (id: string) => qobuzAuth.getPlaylist(id)
+  },
+  tidal: getTidalCredentials
+})
 import { logSafe } from './services/logSafe'
 import { downloader } from './services/downloader'
 import { checkForUpdate, cleanupPortableUpdate, deferRestart, installUpdate, scheduleUpdateChecks, setUpdateBusyCheck, updateStatus, type UpdateSchedule } from './appUpdate'

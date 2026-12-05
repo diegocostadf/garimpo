@@ -18,6 +18,7 @@ import ErrorState from '../components/ErrorState.vue'
 import EmptyState from '../components/EmptyState.vue'
 import ContextMenu from '../components/ContextMenu.vue'
 import { useContextMenu } from '../composables/useContextMenu'
+import { apiPost } from '../utils/api'
 import type { Track, Album, Artist, Playlist } from '../types'
 
 /** Collapse newlines so remote-supplied text cannot forge extra log lines. */
@@ -370,12 +371,90 @@ async function performQobuzSearch(seq: number) {
   }
 }
 
+// ---- Links from other services become the same item on Deezer ----
+// Spotify, Apple Music, YouTube, Tidal and Beatport links are converted before
+// anything is downloaded: songs show their Deezer match here, albums and
+// artists open their Deezer page, playlists go to the converter.
+const CONVERT_HOSTS = ['spotify.com', 'spotify.link', 'spotify.app.link', 'music.apple.com', 'itunes.apple.com', 'apple.co', 'youtube.com', 'youtu.be', 'tidal.com', 'beatport.com']
+const SERVICE_NAMES: Record<string, string> = { spotify: 'Spotify', applemusic: 'Apple Music', youtube: 'YouTube', youtubemusic: 'YouTube Music', tidal: 'Tidal', beatport: 'Beatport', qobuz: 'Qobuz', deezer: 'Deezer', timmusic: 'TIM Music' }
+interface Converted {
+  service: string
+  kind: 'track' | 'album' | 'artist' | 'playlist'
+  source?: { name: string; subtitle?: string; cover?: string; trackCount: number }
+  deezer: { type: string; id: number; track?: any } | null
+  query?: string
+}
+const converting = ref(false)
+const converted = ref<Converted | null>(null)
+const convertError = ref('')
+
+function isConvertibleLink(q: string): boolean {
+  if (/\s/.test(q)) return false
+  return q.startsWith('spotify:') || textContainsHostUrl(q, CONVERT_HOSTS)
+}
+
+async function convertLink(url: string) {
+  const seq = ++searchSeq
+  converting.value = true
+  converted.value = null
+  convertError.value = ''
+  hasError.value = false
+  showHistory.value = false
+  results.value = { tracks: [], albums: [], artists: [], playlists: [] } as any
+  try {
+    const r = await apiPost<Converted>('/api/link/resolve', { url })
+    if (seq !== searchSeq) return
+    const from = SERVICE_NAMES[r.service] || r.service
+    if (r.kind === 'playlist') {
+      router.push({ path: '/convert', query: { url } })
+      return
+    }
+    if (r.deezer && r.kind === 'album') {
+      toastStore.success(t('linkConvert.opened', { service: from }))
+      router.push(`/album/${r.deezer.id}`)
+      return
+    }
+    if (r.deezer && r.kind === 'artist') {
+      toastStore.success(t('linkConvert.opened', { service: from }))
+      router.push(`/artist/${r.deezer.id}`)
+      return
+    }
+    if (r.deezer?.track) {
+      // Full track data (album covers, contributors) for the track card.
+      try { r.deezer.track = await deezerAPI.getTrack(String(r.deezer.id)) } catch { /* keep the search hit */ }
+    }
+    converted.value = r
+  } catch (e: any) {
+    if (seq !== searchSeq) return
+    const code = String(e?.message || 'E_NETWORK')
+    convertError.value = /^E_[A-Z]+$/.test(code) ? code : 'E_NETWORK'
+  } finally {
+    if (seq === searchSeq) converting.value = false
+  }
+}
+
+function searchConvertedText() {
+  const q = converted.value?.query
+  converted.value = null
+  if (!q) return
+  searchQuery.value = q
+  performSearch()
+}
+
 async function performSearch() {
   if (!searchQuery.value.trim()) return
+  converted.value = null
+  convertError.value = ''
 
-  // Detect Deezer/Spotify/Qobuz links and redirect to Link Analyzer
   const query = searchQuery.value.trim()
-  if (textContainsHostUrl(query, ['deezer.com', 'deezer.page.link', 'spotify.com', 'spotify.link', 'qobuz.com']) || query.startsWith('spotify:')) {
+  // Links from other services: convert to Deezer first.
+  if (isConvertibleLink(query)) {
+    addToHistory(query)
+    convertLink(query)
+    return
+  }
+  // Deezer and Qobuz links open in the Link Analyzer.
+  if (textContainsHostUrl(query, ['deezer.com', 'deezer.page.link', 'qobuz.com'])) {
     router.push({ path: '/analyzer', query: { url: query } })
     return
   }
@@ -534,6 +613,13 @@ function extractDeezerUrls(text: string): Array<{ type: string; id: string }> {
 
 async function handlePaste(e: ClipboardEvent) {
   const text = e.clipboardData?.getData('text') || ''
+  // One link from another service: convert it straight away.
+  if (isConvertibleLink(text.trim())) {
+    e.preventDefault()
+    searchQuery.value = text.trim()
+    performSearch()
+    return
+  }
   const links = extractDeezerUrls(text)
 
   // Only trigger bulk mode if 2+ links found
@@ -918,6 +1004,39 @@ const contextMenuItems = computed(() => {
       </div>
     </div>
 
+    <!-- Link from another service, converted to Deezer -->
+    <section v-if="converting || converted || convertError" class="flex flex-col gap-4 p-5 rounded-[24px] bg-surface border border-line" data-testid="link-convert" aria-live="polite">
+      <div v-if="converting" class="flex items-center gap-4">
+        <div class="animate-spin w-6 h-6 border-2 border-primary-500 border-t-transparent rounded-full flex-none" />
+        <div>
+          <p class="font-semibold">{{ t('linkConvert.converting') }}</p>
+          <p class="text-sm text-foreground-muted">{{ t('linkConvert.convertingHint') }}</p>
+        </div>
+      </div>
+      <template v-else-if="converted">
+        <div class="flex items-center gap-4">
+          <img v-if="converted.source?.cover" :src="converted.source.cover" alt="" class="w-14 h-14 rounded-xl object-cover flex-none" />
+          <div class="min-w-0 flex-1">
+            <p class="text-xs text-foreground-muted">{{ t('linkConvert.from', { service: SERVICE_NAMES[converted.service] || converted.service }) }}</p>
+            <p class="font-semibold truncate">{{ converted.source?.name }}</p>
+            <p v-if="converted.source?.subtitle" class="text-sm text-foreground-muted truncate">{{ converted.source.subtitle }}</p>
+          </div>
+          <svg class="w-5 h-5 text-foreground-muted flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          <span class="text-sm font-semibold flex-none">{{ converted.deezer ? t('linkConvert.foundOnDeezer') : t('linkConvert.notFound') }}</span>
+        </div>
+        <TrackCard v-if="converted.deezer?.track" :track="converted.deezer.track" :queue="[converted.deezer.track]" />
+        <div class="flex flex-wrap items-center gap-2">
+          <p v-if="!converted.deezer" class="text-sm text-foreground-muted flex-1">{{ t('linkConvert.notFoundHint') }}</p>
+          <button v-if="converted.query" type="button" @click="searchConvertedText" class="btn btn-secondary h-10" data-testid="link-convert-search">{{ t('linkConvert.searchText', { q: converted.query }) }}</button>
+        </div>
+      </template>
+      <div v-else-if="convertError" class="flex items-start gap-3" role="alert">
+        <span class="w-2 h-2 mt-2 rounded-full bg-primary-500 flex-none" aria-hidden="true" />
+        <p class="text-sm flex-1">{{ t(`convert.errors.${convertError}`) }}</p>
+        <router-link v-if="convertError === 'E_TIDAL' || convertError === 'E_TIDALKEYS'" :to="{ path: '/convert', query: { url: searchQuery } }" class="btn btn-secondary h-10">{{ t('linkConvert.setupTidal') }}</router-link>
+      </div>
+    </section>
+
     <!-- Loading State with Skeletons -->
     <div v-if="isLoading" class="space-y-8">
       <!-- Tracks Skeleton -->
@@ -1138,7 +1257,7 @@ const contextMenuItems = computed(() => {
 
     <!-- No Results State -->
     <EmptyState
-      v-else-if="searchQuery"
+      v-else-if="searchQuery && !converting && !converted && !convertError"
       type="noResults"
       :title="t('search.noResults', { query: searchQuery })"
       :subtitle="t('search.tryDifferentKeywords')"
@@ -1146,7 +1265,7 @@ const contextMenuItems = computed(() => {
 
     <!-- Initial State -->
     <EmptyState
-      v-else
+      v-else-if="!converting && !converted && !convertError"
       type="search"
       :title="t('search.startTyping')"
       :subtitle="t('search.searchHint')"
